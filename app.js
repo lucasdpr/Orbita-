@@ -253,6 +253,8 @@
     const d = Math.floor(ms / 864e5), h = Math.floor(ms % 864e5 / 36e5), m = Math.floor(ms % 36e5 / 6e4);
     return d > 0 ? `em ${d}d ${h}h` : `em ${h}h ${m}min`;
   }
+  // chave do evento para "Eu vou!": id do evento do Discord, ou o título sem acentos (eventos do data.js)
+  const evKey = e => { const m = String(e.url || '').match(/(\d{15,})\/?$/); return m ? 'dc' + m[1] : 'ev-' + String(e.title || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60); };
   function renderEvents() {
     const tags = ['Todos', ...new Set(EVENTS.map(e => e.tag))];
     fBox.innerHTML = EVENTS.length < 2 ? '' : tags.map(t => `<button class="chip ${t === filter ? 'on' : ''}" data-f="${esc(t)}">${esc(t)}</button>`).join('');
@@ -262,7 +264,7 @@
       const t = e.date ? new Date(e.date) : null, ms = t ? t - now : Infinity;
       const desc = String(e.desc || ''), short = desc.length > 220 ? desc.slice(0, 217).trimEnd() + '…' : desc;
       const extra = e.interested ? ` · ⭐ ${e.interested} interessad${e.interested === 1 ? 'o' : 'os'}` : '';
-      return `<article class="card glow ev reveal in ${t && ms <= 0 && !e.live ? 'past' : ''} ${e.live ? 'live' : ''}">${e.image ? `<img class="ev-cover" src="${esc(e.image)}" alt="" loading="lazy">` : ''}<span class="tag">${esc(e.tag)}</span>${e.emoji ? `<div class="ev-ico">${esc(e.emoji)}</div>` : ''}<h3>${esc(e.title)}</h3><div class="date">${esc(t ? fmt.format(t) : (e.when || 'Em breve'))}</div>${e.location ? `<div class="ev-loc">📍 ${esc(e.location)}</div>` : ''}<p>${esc(short)}</p><div class="count">${e.live ? '🔴 Acontecendo agora' : t ? countdown(ms) : '⏳ Data a confirmar'}${extra}</div>${e.url ? `<a class="ev-link" href="${esc(e.url)}" target="_blank" rel="noopener">Ver no Discord →</a>` : ''}</article>`;
+      return `<article class="card glow ev reveal in ${t && ms <= 0 && !e.live ? 'past' : ''} ${e.live ? 'live' : ''}">${e.image ? `<img class="ev-cover" src="${esc(e.image)}" alt="" loading="lazy">` : ''}<span class="tag">${esc(e.tag)}</span>${e.emoji ? `<div class="ev-ico">${esc(e.emoji)}</div>` : ''}<h3>${esc(e.title)}</h3><div class="date">${esc(t ? fmt.format(t) : (e.when || 'Em breve'))}</div>${e.location ? `<div class="ev-loc">📍 ${esc(e.location)}</div>` : ''}<p>${esc(short)}</p><div class="count">${e.live ? '🔴 Acontecendo agora' : t ? countdown(ms) : '⏳ Data a confirmar'}${extra}</div><div class="ev-rsvp" data-key="${esc(evKey(e))}"></div>${e.url ? `<a class="ev-link" href="${esc(e.url)}" target="_blank" rel="noopener">Ver no Discord →</a>` : ''}</article>`;
     }).join('') : '<div class="events-empty"><span class="ico">🔭</span><div><b>Nenhum evento agendado agora</b>Os próximos são anunciados no <code>#eventos</code> do Discord.</div></div>';
   }
   // selo de nível: "⭐ Nv. 40" (o nome do cargo aparece ao passar o mouse)

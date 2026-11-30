@@ -54,6 +54,7 @@
     <a href="#sistema">Sistema Solar</a>
     <a href="#mudae">Mudae</a>
     <a href="#eventos">Eventos</a>
+    <a href="#votacoes">Votações</a>
     <a href="#canais">Canais</a>
     <a href="#hall">Hall da Fama</a>
     <a class="btn small" data-invite href="#">Entrar</a>
@@ -278,6 +279,24 @@
   </section>
 
   <!-- CANAIS -->
+  <!-- VOTAÇÕES (conta.js) -->
+  <section id="votacoes" class="sec">
+    <p class="kicker">A galera decide</p>
+    <h2><span class="grad">Votações</span> da Órbita 🗳️</h2>
+    <p class="sub">Entre com seu Discord e vote. Um voto por pessoa, e você pode trocar enquanto a votação estiver aberta.</p>
+    <div class="c-polls" id="pollList"></div>
+    <details class="card c-new" id="pollNew" hidden><summary>➕ Nova votação (staff)</summary>
+      <form id="pollForm" class="c-form col"><input id="pollTitle" maxlength="120" placeholder="Pergunta (ex.: Miss Órbita 2026)" required><textarea id="pollOpts" rows="4" placeholder="Uma opção por linha (2 a 10)" required></textarea><button class="btn small">Criar votação</button><small id="pollMsg"></small></form>
+    </details>
+  </section>
+
+  <!-- MINHA ÓRBITA (conta.js) -->
+  <section id="perfil" class="sec">
+    <p class="kicker">Sua conta</p>
+    <h2>Minha <span class="grad">Órbita</span> 🛰️</h2>
+    <div id="perfilBox"></div>
+  </section>
+
   <!-- CALENDÁRIO ANUAL (data.js -> calendar) -->
   <section id="calendario" class="sec">
     <p class="kicker">O ano inteiro</p>
@@ -396,5 +415,6 @@
 <script defer src="/_vercel/insights/script.js"></script>
 <script src="data.js"></script>
 <script src="app.js"></script>
+<script src="conta.js" defer></script>
 </body>
 </html>
