@@ -19,7 +19,7 @@ module.exports = async (req, res) => {
       body: body ? JSON.stringify(body) : undefined
     });
     if (!r.ok) { const e = new Error('discord ' + r.status + ' em ' + path.split('?')[0].replace(/\d{15,}/g, ':id')); e.status = r.status; throw e; }
-    return r.json();
+    return r.status === 204 ? null : r.json();
   };
 
   try {
@@ -39,7 +39,19 @@ module.exports = async (req, res) => {
     const map = B.recordsMap(await B.readMessages(dc, rec.id), me.id, byMember);
     const today = B.todayBR();
     const ids = [...map].filter(([, b]) => B.isToday(b, today)).map(([id]) => id);
-    if (!ids.length) return res.status(200).json({ ok: true, posted: false, reason: 'ninguém faz aniversário hoje', registered: map.size });
+
+    // cargo "Aniversariante": quem faz hoje ganha, quem tinha e não faz hoje perde (precisa de "Gerenciar cargos")
+    const roleNote = await (async () => {
+      try {
+        const roles = await dc(`/guilds/${guildId}/roles`);
+        const role = roles.find(r => B.chanKey(r.name).includes('aniversariante'));
+        if (!role) return 'sem cargo Aniversariante';
+        for (const m of members) if (m.roles.includes(role.id) && !ids.includes(m.user.id)) await dc(`/guilds/${guildId}/members/${m.user.id}/roles/${role.id}`, 'DELETE');
+        for (const id of ids) if (!byMember.get(id).roles.includes(role.id)) await dc(`/guilds/${guildId}/members/${id}/roles/${role.id}`, 'PUT');
+        return 'cargo ok';
+      } catch (e) { return 'cargo: ' + e.message; }
+    })();
+    if (!ids.length) return res.status(200).json({ ok: true, posted: false, reason: 'ninguém faz aniversário hoje', registered: map.size, role: roleNote });
 
     // já mandou hoje? (procura a mensagem do bot com a marca, enviada hoje no horário de Brasília)
     const recent = await dc(`/channels/${chat.id}/messages?limit=50`);
