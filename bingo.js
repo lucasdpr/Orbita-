@@ -46,11 +46,11 @@
   }
   function apply(j) {
     if (j.at === lastAt) return;
-    const newRound = j.round !== S.round; lastAt = j.at; S = { round: j.round || '', mode: j.mode || 'cheia', drawn: j.drawn || [], winners: j.winners || [] };
+    const newRound = j.round !== S.round; lastAt = j.at; S = { round: j.round || '', mode: j.mode || 'cheia', drawn: j.drawn || [], winners: j.winners || [], ended: !!j.ended };
     const last = S.drawn[S.drawn.length - 1];
     // jogador
     $('#pL').textContent = last ? letter(last) : '—'; $('#pN').textContent = last || '?';
-    $('#pStatus').textContent = !S.round ? 'Aguardando a staff começar a rodada…' : `Rodada ${S.round} · vale ${MODES[S.mode] || 'cartela cheia'} · ${S.drawn.length} de 75 sorteados`;
+    $('#pStatus').textContent = !S.round ? 'Aguardando a staff começar a rodada…' : S.ended ? '🏁 Bingo finalizado! Parabéns a quem ganhou 🎉' : `Rodada ${S.round} · vale ${MODES[S.mode] || 'cartela cheia'} · ${S.drawn.length} de 75 sorteados`;
     $('#pRecent').innerHTML = S.drawn.slice(-8).reverse().map(n => `<i>${letter(n)}-${n}</i>`).join('');
     ['#pWin', '#hWin'].forEach(id => { $(id).hidden = !S.winners.length; $(id).innerHTML = S.winners.length ? winnersHTML(S.winners) : ''; });
     if (newRound) $('#pMsg').innerHTML = '';
@@ -106,8 +106,8 @@
     const set = new Set(S.drawn);
     document.querySelectorAll('#hBoard span').forEach(s => { const b = +s.dataset.b; s.classList.toggle('on', set.has(b)); s.classList.toggle('last', b === last); });
     $('#hRecent').innerHTML = S.drawn.slice(-12).reverse().map(n => `<i>${letter(n)}-${n}</i>`).join('');
-    $('#hInfo').textContent = S.round ? `Rodada atual: ${S.round} · vale ${MODES[S.mode] || 'cartela cheia'}` : 'Nenhuma rodada começou ainda. Digite um código e clique em "Começar rodada".';
-    $('#hDraw').disabled = !S.round || S.drawn.length >= 75;
+    $('#hInfo').textContent = S.round ? `Rodada atual: ${S.round} · vale ${MODES[S.mode] || 'cartela cheia'}${S.ended ? ' · 🏁 FINALIZADA (comece uma nova rodada)' : ''}` : 'Nenhuma rodada começou ainda. Digite um código e clique em "Começar rodada".';
+    $('#hDraw').disabled = !S.round || S.ended || S.drawn.length >= 75;
   }
   async function staff(body, btn) {
     if (btn) btn.disabled = true;

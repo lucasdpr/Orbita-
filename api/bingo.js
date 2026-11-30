@@ -35,7 +35,7 @@ async function locate() {
 async function load() {
   const c = await locate();
   const m = await dc(`/channels/${c.chan}/messages/${c.msg}`);
-  try { const s = JSON.parse(m.content.slice(MARK.length)); return { round: s.round || '', mode: G.MODES[s.mode] ? s.mode : 'cheia', drawn: Array.isArray(s.drawn) ? s.drawn : [], winners: Array.isArray(s.winners) ? s.winners : [], at: s.at || 0 }; }
+  try { const s = JSON.parse(m.content.slice(MARK.length)); return { round: s.round || '', mode: G.MODES[s.mode] ? s.mode : 'cheia', drawn: Array.isArray(s.drawn) ? s.drawn : [], ended: !!s.ended, winners: Array.isArray(s.winners) ? s.winners : [], at: s.at || 0 }; }
   catch { return { round: '', mode: 'cheia', drawn: [], winners: [], at: 0 }; }
 }
 async function save(s) {
@@ -75,7 +75,7 @@ module.exports = async (req, res) => {
       if (!s.round) return res.status(200).json({ ok: false, error: 'a rodada ainda não começou' });
       const wins = G.winsFor(G.cardFor(me.id, s.round), s.drawn);
       if (!G.wonMode(wins, s.mode)) return res.status(200).json({ ok: false, valid: false, error: `Ainda não deu bingo: nesta rodada vale ${G.MODES[s.mode]}.` });
-      if (!s.winners.some(w => w.id === me.id)) { s.winners.push({ id: me.id, name: clean(me.name), avatar: /^https:\/\/cdn\.discordapp\.com\//.test(me.avatar || '') ? me.avatar : null, wins, n: s.drawn.length }); s.winners = s.winners.slice(0, 20); await save(s); }
+      if (!s.winners.some(w => w.id === me.id)) { s.winners.push({ id: me.id, name: clean(me.name), avatar: /^https:\/\/cdn\.discordapp\.com\//.test(me.avatar || '') ? me.avatar : null, wins, n: s.drawn.length }); s.winners = s.winners.slice(0, 20); s.ended = true; await save(s); }   // primeiro bingo encerra a rodada (empate no mesmo número também vale)
       return res.status(200).json({ ok: true, valid: true, wins });
     }
 
@@ -86,10 +86,11 @@ module.exports = async (req, res) => {
       const round = clean(b.round);
       if (!G.key(round)) return res.status(400).json({ ok: false, error: 'digite o código da rodada' });
       const mode = G.MODES[b.mode] ? b.mode : 'cheia';
-      return res.status(200).json({ ok: true, ...(await save({ round, mode, drawn: [], winners: [] })) });
+      return res.status(200).json({ ok: true, ...(await save({ round, mode, drawn: [], winners: [], ended: false })) });
     }
     if (b.action === 'draw') {
       if (!s.round) return res.status(400).json({ ok: false, error: 'comece uma rodada primeiro' });
+      if (s.ended) return res.status(400).json({ ok: false, error: 'o bingo desta rodada já terminou: comece uma nova rodada' });
       const left = []; for (let n = 1; n <= 75; n++) if (!s.drawn.includes(n)) left.push(n);
       if (!left.length) return res.status(200).json({ ok: true, ...s });
       s.drawn.push(left[crypto.randomInt(left.length)]);
