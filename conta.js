@@ -1,0 +1,110 @@
+// Conta do Discord no site: botão "Entrar com Discord", Minha Órbita (perfil + aniversário),
+// Votações e "Eu vou!" nos eventos. Tudo passa por /api/site (o servidor confere quem é quem).
+(() => {
+  'use strict';
+  const $ = (s, r = document) => r.querySelector(s);
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const MONTHS = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+  const back = () => encodeURIComponent(location.pathname + (location.hash || ''));
+  const loginUrl = h => `/api/auth?step=login&back=${encodeURIComponent('/' + (h || ''))}`;
+  const api = (a, body, extra = '') => fetch(`/api/site?a=${a}${extra}`, body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {}).then(r => r.json()).catch(() => ({ ok: false, error: 'sem conexão' }));
+  const initial = n => (Array.from(String(n || '?').trim())[0] || '?').toUpperCase();
+  const av = (p, cls = '') => `<span class="c-av ${cls}">${esc(initial(p.name))}${p.avatar ? `<img src="${esc(p.avatar)}" alt="" loading="lazy" onerror="this.remove()">` : ''}</span>`;
+  let ME = null, PROFILE = null;
+
+  // ---------- botão no menu ----------
+  function renderNav() {
+    const menu = $('#menu'); if (!menu) return;
+    let box = $('#navMe'); if (!box) { box = document.createElement('span'); box.id = 'navMe'; menu.insertBefore(box, menu.querySelector('[data-invite]')); }
+    box.innerHTML = ME && ME.member
+      ? `<a class="nav-me" href="#perfil" title="Minha Órbita">${av(ME, 'sm')}<span>${esc(ME.name)}</span></a>`
+      : `<a class="btn small discord" href="${loginUrl('#perfil')}">Entrar com Discord</a>`;
+  }
+
+  // ---------- Minha Órbita ----------
+  function renderProfile() {
+    const sec = $('#perfil'); if (!sec) return;
+    const box = $('#perfilBox');
+    if (!ME) { box.innerHTML = `<div class="card c-login"><p>Entre com sua conta do Discord para ver seu perfil na Órbita, cadastrar seu aniversário, votar nas enquetes e confirmar presença nos eventos.</p><a class="btn discord" href="${loginUrl('#perfil')}">Entrar com Discord</a><small>O site só vê seu nome e sua foto.</small></div>`; return; }
+    if (!ME.member) { box.innerHTML = `<div class="card c-login"><p>Oi, <b>${esc(ME.name)}</b>! Você ainda não está no servidor da Órbita.</p><a class="btn" data-invite href="https://discord.gg/aD2ArYSsm4" target="_blank" rel="noopener">Entrar no servidor</a> <a class="c-out" href="/api/auth?step=logout&back=${back()}">Sair</a></div>`; return; }
+    const p = PROFILE || {}, days = p.joined ? Math.max(0, Math.floor((Date.now() - new Date(p.joined)) / 864e5)) : null;
+    const b = p.bday;
+    box.innerHTML = `<div class="card c-profile">
+      <div class="c-head">${av(ME, 'lg')}<div><h3>${esc(ME.name)}</h3><div class="c-tags">${p.level ? `<span class="lvl">${esc(p.level.emoji)} Nv. ${p.level.n} · ${esc(p.level.name)}</span>` : ''}${days !== null ? `<span class="days">🛰️ ${days} dia${days === 1 ? '' : 's'} na Órbita</span>` : ''}${p.booster ? '<span class="days">💎 Booster</span>' : ''}${p.staff ? '<span class="days">🛸 Staff</span>' : ''}</div></div><a class="c-out" href="/api/auth?step=logout&back=${back()}">Sair</a></div>
+      ${(p.roles || []).length ? `<div class="c-roles">${p.roles.map(r => `<span>${esc(r.emoji)} ${esc(r.name)}</span>`).join('')}</div>` : ''}
+      <div class="c-bday"><b>🎂 Meu aniversário</b>${b ? `<p>${b.d} de ${esc(b.monthName)} · ${b.days === 0 ? '🎉 é hoje!' : b.days === 1 ? 'amanhã!' : `faltam ${b.days} dias`}</p>` : '<p>Ainda não cadastrado.</p>'}
+        <form id="bdForm" class="c-form"><select id="bdD" aria-label="Dia">${Array.from({ length: 31 }, (_, i) => `<option${b && b.d === i + 1 ? ' selected' : ''}>${i + 1}</option>`).join('')}</select><select id="bdM" aria-label="Mês">${MONTHS.map((m, i) => `<option value="${i + 1}"${b && b.m === i + 1 ? ' selected' : ''}>${m}</option>`).join('')}</select><button class="btn small">${b ? 'Alterar' : 'Salvar'}</button></form><small id="bdMsg">Só dia e mês. No dia, a Órbita inteira te dá parabéns. 🎉</small></div>
+    </div>`;
+    $('#bdForm').onsubmit = async e => {
+      e.preventDefault(); const btn = e.submitter || $('#bdForm button'); btn.disabled = true;
+      const j = await api('bday', { d: +$('#bdD').value, m: +$('#bdM').value });
+      btn.disabled = false;
+      if (j.ok) { PROFILE.bday = j.bday; renderProfile(); $('#bdMsg').textContent = '✅ Aniversário salvo!'; } else $('#bdMsg').textContent = '❌ ' + (j.error || 'Não deu certo.');
+    };
+  }
+
+  // ---------- votações ----------
+  async function renderPolls() {
+    const box = $('#pollList'); if (!box) return;
+    const j = await api('polls');
+    const polls = j.ok ? j.polls : [];
+    box.innerHTML = polls.length ? polls.map(p => `<article class="card c-poll${p.open ? '' : ' closed'}" data-id="${p.id}"><header><h3>${esc(p.title)}</h3><small>${p.open ? '🟢 Aberta' : '🔒 Encerrada'} · ${p.total} voto${p.total === 1 ? '' : 's'}</small></header>
+      ${p.options.map((o, i) => { const pct = p.total ? Math.round(p.votes[i] / p.total * 100) : 0; return `<button class="c-opt${p.mine === i ? ' mine' : ''}" data-o="${i}" ${p.open ? '' : 'disabled'}><i style="width:${pct}%"></i><span>${p.mine === i ? '✔ ' : ''}${esc(o)}</span><b>${pct}%</b></button>`; }).join('')}
+      ${PROFILE && PROFILE.staff && p.open ? `<button class="c-close" data-close="${p.id}">Encerrar votação</button>` : ''}</article>`).join('')
+      : '<div class="events-empty"><span class="ico">🗳️</span><div><b>Nenhuma votação no momento.</b>Quando a staff abrir uma, ela aparece aqui.</div></div>';
+    $('#pollNew').hidden = !(PROFILE && PROFILE.staff);
+  }
+  document.addEventListener('click', async e => {
+    const opt = e.target.closest('.c-opt'); const close = e.target.closest('[data-close]');
+    if (opt) {
+      if (!ME) { location.href = loginUrl('#votacoes'); return; }
+      opt.disabled = true;
+      const j = await api('vote', { id: +opt.closest('.c-poll').dataset.id, option: +opt.dataset.o });
+      if (!j.ok) alert(j.error || 'Não deu certo.');
+      renderPolls();
+    }
+    if (close && confirm('Encerrar esta votação?')) { await api('close', { id: +close.dataset.close }); renderPolls(); }
+    const go = e.target.closest('.ev-go');
+    if (go) {
+      if (!ME) { location.href = loginUrl('#eventos'); return; }
+      go.disabled = true;
+      const j = await api('rsvp', { key: go.dataset.key, on: go.dataset.on === '1' });
+      if (!j.ok) alert(j.error || 'Não deu certo.');
+      loadRsvp();
+    }
+  });
+  function setupPollForm() {
+    const f = $('#pollForm'); if (!f) return;
+    f.onsubmit = async e => {
+      e.preventDefault();
+      const opts = $('#pollOpts').value.split('\n').map(s => s.trim()).filter(Boolean);
+      const j = await api('poll', { title: $('#pollTitle').value, options: opts });
+      $('#pollMsg').textContent = j.ok ? '✅ Votação criada!' : '❌ ' + (j.error || 'Não deu certo.');
+      if (j.ok) { f.reset(); renderPolls(); }
+    };
+  }
+
+  // ---------- "Eu vou!" nos eventos ----------
+  let rsvpTimer = null;
+  async function loadRsvp() {
+    const slots = [...document.querySelectorAll('.ev-rsvp[data-key]')]; if (!slots.length) return;
+    const keys = [...new Set(slots.map(s => s.dataset.key))].join(',');
+    const j = await api('rsvp', null, '&keys=' + encodeURIComponent(keys));
+    const data = j.ok ? j.rsvp : {};
+    for (const s of slots) {
+      const r = data[s.dataset.key] || { n: 0, people: [], mine: false };
+      s.innerHTML = `<div class="ev-people">${r.people.slice(0, 8).map(p => av(p, 'xs')).join('')}${r.n > 8 ? `<span class="more">+${r.n - 8}</span>` : ''}<small>${r.n ? `${r.n} vai${r.n === 1 ? '' : 'o'}` : 'Seja a primeira pessoa a confirmar!'}</small></div>
+        <button class="btn small ev-go${r.mine ? ' on' : ''}" data-key="${esc(s.dataset.key)}" data-on="${r.mine ? '0' : '1'}">${r.mine ? '✔ Eu vou!' : '🙋 Eu vou!'}</button>`;
+    }
+  }
+  const evBox = $('#events');
+  if (evBox) new MutationObserver(() => { clearTimeout(rsvpTimer); rsvpTimer = setTimeout(loadRsvp, 200); }).observe(evBox, { childList: true });
+
+  // ---------- início ----------
+  (async () => {
+    if (/[?&]login=erro/.test(location.search)) setTimeout(() => alert('O login com o Discord não deu certo. Tente de novo.'), 300);
+    const j = await api('me');
+    ME = j.user || null; PROFILE = j.profile || null;
+    renderNav(); renderProfile(); renderPolls(); setupPollForm(); loadRsvp();
+  })();
+})();
