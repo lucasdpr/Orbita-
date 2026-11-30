@@ -7,6 +7,7 @@
 
 const crypto = require('crypto');
 const B = require('./_birthdays');
+const R = require('./_roles');
 const API = 'https://discord.com/api/v10';
 const EPHEMERAL = 64;
 
@@ -84,8 +85,36 @@ module.exports = async (req, res) => {
       for (const m of mine) await dc(`/channels/${rec.id}/messages/${m.id}`, 'DELETE');
       return reply(res, `🎉 Anotado: **${b.d} de ${B.MONTH_NAMES[b.m - 1]}**! No dia, a Órbita inteira vai te dar parabéns no bate-papo. 💜\n(Para mudar ou remover, é só clicar no botão de novo.)`);
     }
+    // ---- painéis de cargos: a pessoa escolhe no menu e o bot ajusta os cargos dela (uma chamada só)
+    if (it.type === 3 && String(name).startsWith('roles:')) {
+      const [, catId] = String(name).split(':');
+      const cat = R.CATS.find(c => c.id === catId); if (!cat) return reply(res, 'Painel desconhecido. 🤔');
+      const list = R.resolve(await dc(`/guilds/${it.guild_id}/roles`))[cat.id];
+      const chunkIds = (it.message && it.message.components || []).flatMap(row => row.components || []).filter(c => c.custom_id === name).flatMap(c => (c.options || []).map(o => o.value)).filter(id => list.some(r => r.id === id));
+      const selected = (it.data.values || []).filter(id => chunkIds.includes(id));
+      const before = it.member.roles || [];
+      const after = R.apply(before, list, chunkIds, selected, cat.single);
+      const added = after.filter(id => !before.includes(id)), removed = before.filter(id => !after.includes(id));
+      if (added.length || removed.length) await dc(`/guilds/${it.guild_id}/members/${userId}`, 'PATCH', { roles: after });
+      const nm = id => (list.find(r => r.id === id) || {}).name;
+      return reply(res, added.length || removed.length
+        ? `✅ Pronto!${added.length ? ` Ganhou: **${added.map(nm).join(', ')}**.` : ''}${removed.length ? ` Tirou: **${removed.map(nm).join(', ')}**.` : ''}`
+        : 'Nada mudou. 🙂');
+    }
+
+    // ---- /cargo (staff): dar ou tirar um cargo de alguém
+    if (it.type === 2 && name === 'cargo') {
+      const perms = BigInt((it.member && it.member.permissions) || 0);
+      if (!(perms & 8n) && !(perms & (1n << 28n))) return reply(res, '🔒 Só a staff (Gerenciar cargos) pode usar este comando.');
+      const opt = k => ((it.data.options || []).find(o => o.name === k) || {}).value;
+      const target = opt('pessoa'), roleId = opt('cargo'), action = opt('acao');
+      const role = (await dc(`/guilds/${it.guild_id}/roles`)).find(r => r.id === roleId);
+      if (!role || role.id === it.guild_id || !R.safeRole(role) || /staff|moder|admin|chefe|criador|gestor|dama da lua|vip|premium|booster|parceir/.test(R.bare(role.name).normalize('NFKD').replace(/[\u0300-\u036f]/g, ''))) return reply(res, '⚠️ Esse cargo não pode ser dado pelo bot (é de bot ou tem permissões de staff).');
+      await dc(`/guilds/${it.guild_id}/members/${target}/roles/${roleId}`, action === 'tirar' ? 'DELETE' : 'PUT');
+      return reply(res, `✅ ${action === 'tirar' ? 'Tirei' : 'Dei'} o cargo **${role.name}** ${action === 'tirar' ? 'de' : 'para'} <@${target}>.`);
+    }
     return reply(res, 'Não reconheci esse botão. 🤔');
   } catch (e) {
-    return reply(res, '⚠️ Algo deu errado agora. Tente de novo em alguns minutos.');
+    return reply(res, /discord 403/.test(e.message) ? '⚠️ O bot ainda não tem permissão para mexer nesse cargo. Avise a staff.' : '⚠️ Algo deu errado agora. Tente de novo em alguns minutos.');
   }
 };

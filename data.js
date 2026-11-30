@@ -26,7 +26,7 @@ window.ORBITA = {
   // Sem "sort" o evento vai para o fim da lista, marcado como "data a confirmar".
   // Calendário anual (seção "Calendário da Órbita" do site). Cada mês: lista de [emoji, nome]. Mês vazio aparece como "a definir".
   calendar: [
-    [["🐲", "Ano Novo Chinês"]],
+    [["🐲", "Ano Novo Chinês"], ["🧗", "Tower Parkour"]],
     [["🎭", "Carnaval"]],
     [["☘️", "St. Patrick's Day"]],
     [["🐰", "Páscoa"]],
