@@ -1,0 +1,62 @@
+// "Entrar com Discord" (OAuth2, escopo "identify": só nome, foto e id; nada de e-mail, mensagens ou servidores).
+//   /api/auth?step=login&back=/bingo  -> manda para o Discord
+//   /api/auth?step=callback           -> o Discord volta aqui com ?code; cria a sessão e volta para "back"
+//   /api/auth?step=me                 -> { user } ou { user: null }
+//   /api/auth?step=logout             -> sai e volta para "back"
+// Precisa no Vercel: DISCORD_CLIENT_SECRET (do portal do bot) e SESSION_SECRET.
+const crypto = require('crypto');
+const S = require('./_session');
+const API = 'https://discord.com/api/v10';
+const CLIENT_ID = process.env.DISCORD_CLIENT_ID || '1574944358103257178';
+const SITE = 'https://orbita-blue-psi.vercel.app';
+const REDIRECT = SITE + '/api/auth?step=callback';
+const safeBack = b => (typeof b === 'string' && /^\/[A-Za-z0-9_\-/#?=&.]*$/.test(b) && !b.startsWith('//')) ? b : '/';
+
+async function guildMember(userId) {
+  const token = process.env.DISCORD_BOT_TOKEN; if (!token) return null;
+  let guild = process.env.DISCORD_GUILD_ID;
+  const h = { Authorization: 'Bot ' + token, 'User-Agent': 'DiscordBot (' + SITE + ', 1.0)' };
+  if (!guild) { const gs = await (await fetch(API + '/users/@me/guilds', { headers: h })).json(); const g = (gs || []).find(x => /[oó]rbita/i.test(x.name || '')) || (gs || [])[0]; guild = g && g.id; }
+  const r = await fetch(`${API}/guilds/${guild}/members/${userId}`, { headers: h });
+  return r.ok ? r.json() : null;
+}
+
+module.exports = async (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  const q = req.query || {};
+  const step = q.step;
+  const redirect = to => { res.statusCode = 302; res.setHeader('Location', to); return res.end(); };
+
+  if (step === 'me') return res.status(200).json({ user: S.getSession(req) || null });
+  if (step === 'logout') { S.endSession(res); return redirect(safeBack(q.back)); }
+
+  if (!process.env.DISCORD_CLIENT_SECRET || !process.env.SESSION_SECRET) return res.status(503).send('Login com Discord ainda não configurado (falta DISCORD_CLIENT_SECRET ou SESSION_SECRET no Vercel).');
+
+  if (step === 'login') {
+    const state = crypto.randomBytes(16).toString('hex');
+    S.setCookie(res, 'orbita_state', state + '|' + safeBack(q.back), 600);
+    return redirect(`https://discord.com/oauth2/authorize?client_id=${CLIENT_ID}&response_type=code&scope=identify&prompt=none&redirect_uri=${encodeURIComponent(REDIRECT)}&state=${state}`);
+  }
+
+  if (step === 'callback') {
+    const [state, back] = String(S.cookies(req).orbita_state || '').split('|');
+    S.setCookie(res, 'orbita_state', '', 0);
+    if (!q.code || !state || q.state !== state) return redirect(safeBack(back) + (safeBack(back).includes('?') ? '&' : '?') + 'login=erro');
+    try {
+      const tok = await fetch('https://discord.com/api/oauth2/token', {
+        method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: new URLSearchParams({ client_id: CLIENT_ID, client_secret: process.env.DISCORD_CLIENT_SECRET, grant_type: 'authorization_code', code: String(q.code), redirect_uri: REDIRECT })
+      }).then(r => r.json());
+      if (!tok.access_token) throw new Error('sem token');
+      const u = await fetch(API + '/users/@me', { headers: { Authorization: 'Bearer ' + tok.access_token } }).then(r => r.json());
+      if (!u.id) throw new Error('sem usuário');
+      const m = await guildMember(u.id).catch(() => null);
+      const avatar = u.avatar ? `https://cdn.discordapp.com/avatars/${u.id}/${u.avatar}.png?size=128` : null;
+      S.startSession(res, { id: u.id, name: (m && m.nick) || u.global_name || u.username, avatar, member: !!m });
+      return redirect(safeBack(back));
+    } catch (e) {
+      return redirect(safeBack(back) + (safeBack(back).includes('?') ? '&' : '?') + 'login=erro');
+    }
+  }
+  return res.status(400).json({ error: 'passo desconhecido' });
+};
