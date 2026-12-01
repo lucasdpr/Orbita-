@@ -237,6 +237,16 @@ module.exports = async (req, res) => {
       const vr = vipRoles(roles.value);
       out.vipRoles = vr.map(r => r.name);
       out.vips = staffFrom(members, roles.value, vr).slice(0, 100);
+      // tripulações (guildas): todo cargo com a etiqueta 【TRP】 entra sozinho, com cor, ícone e membros
+      out.crews = roles.value.filter(r => /TRP/.test(String(r.name).normalize('NFKD').toUpperCase()) && !r.managed).map(r => {
+        const ms = members.filter(m => m.roles.includes(r.id)).sort((x, y) => ((levelOf(y) || {}).n || 0) - ((levelOf(x) || {}).n || 0));
+        return {
+          name: String(r.name).normalize('NFKC').replace(/【.*?】/g, '').replace(/^[╴╶─\s]+/, '').trim(),
+          color: r.color ? '#' + r.color.toString(16).padStart(6, '0') : null,
+          icon: r.icon ? `${CDN}/role-icons/${r.id}/${r.icon}.png?size=64` : null, emoji: r.unicode_emoji || null,
+          count: ms.length, members: ms.slice(0, 24).map(m => ({ name: displayName(m), avatar: avatarOf(m, GUILD_ID) }))
+        };
+      }).sort((x, y) => y.count - x.count);
       out.eventRoles = eventRoles(roles.value).map(r => ({
         name: String(r.name).normalize('NFKC').replace(/【.*?】/g, '').trim(),
         emoji: (String(r.name).match(/【\s*(.*?)\s*】/) || [])[1] || '',
