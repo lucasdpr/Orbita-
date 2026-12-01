@@ -662,3 +662,6 @@ img.lite-sun{position:absolute;inset:-100%;width:300%;height:300%;max-width:none
 .champ-who{display:flex;flex-wrap:wrap;gap:8px}
 .champ-who span{display:inline-flex;align-items:center;gap:6px;padding:3px 10px 3px 3px;border-radius:999px;background:rgba(255,255,255,.06);font-size:.85rem}
 .champ-who img{width:24px;height:24px;border-radius:50%;object-fit:cover}
+
+.icon-row{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:8px}
+.icon-chip{font-size:.75rem;padding:3px 9px;border-radius:999px;background:rgba(184,107,255,.14);border:1px solid rgba(184,107,255,.35);white-space:nowrap}
