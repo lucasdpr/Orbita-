@@ -137,6 +137,8 @@
       return { p, b, li, a: i * 2.1 + 0.6, v: 0.32 / (1 + i * 0.55) };
     });
     selected = -1;
+    // sem animação ("reduzir movimento" ligado), posiciona os planetas novos uma vez; senão ficam todos atrás do Sol
+    if (typeof orbit === 'function' && reduce) requestAnimationFrame(t => orbit(t));
   }
   function select(i) {
     selected = i;
@@ -278,7 +280,8 @@
   };
   const badges = p => p && (p.level || p.joined) ? `<div class="lvl-row">${lvlBadge(p.level)}${daysBadge(p.joined)}</div>` : '';
   // acha a foto da pessoa sem ligar para maiúsculas/acentos ("Fim de festa" = "fim de festa")
-  const personIn = (people, name) => { if (!name) return null; if (people[name]) return people[name]; const k = pkey(name); const hit = Object.keys(people).find(n => pkey(n) === k); return hit ? people[hit] : null; };
+  const idOf = name => { const k = pkey(name); const hit = Object.keys(D.ids || {}).find(n => pkey(n) === k); return hit ? D.ids[hit] : null; };
+  const personIn = (people, name) => { if (!name) return null; const id = idOf(name); if (id && people[id]) return people[id]; if (people[name]) return people[name]; const k = pkey(name); const hit = Object.keys(people).find(n => pkey(n) === k); return hit ? people[hit] : null; };
   // participantes: cargo do evento no Discord (pelo título, ou pelo campo "role" no data.js)
   let EVENT_ROLES = [];
   const partOf = e => {
@@ -380,7 +383,7 @@
     const sec = $('#tripulacoes'); if (!sec || !list.length) return;
     $('#crewList').innerHTML = list.map(c => {
       const col = /^#[0-9a-f]{6}$/i.test(c.color || '') ? c.color : '#b86bff';
-      return `<article class="crew" style="--c:${col}"><header>${c.icon ? `<img class="crew-ico" src="${esc(c.icon)}" alt="" onerror="this.outerHTML='<span class=&quot;crew-ico e&quot;>🚀</span>'">` : `<span class="crew-ico e">${esc(c.emoji || '🚀')}</span>`}<div><h3>${esc(c.name)}</h3><small>${c.count} tripulante${c.count === 1 ? '' : 's'}</small></div></header>${(() => { const ln = Object.entries(D.crewLeaders || {}).find(([k]) => crewKey(k) === crewKey(c.name)); if (!ln) return ''; const p = crewPeople[ln[1]] || {}, n = p.name || ln[1]; return `<div class="crew-lead"><span class="avatar xs" style="--h:${(n.length * 53 + 260) % 360}">${esc((Array.from(n.trim())[0] || '?').toUpperCase())}${p.avatar ? `<img src="${esc(p.avatar)}" alt="" loading="lazy" onerror="this.remove()">` : ''}</span><span>👑 Líder: <b>${esc(n)}</b></span></div>`; })()}
+      return `<article class="crew" style="--c:${col}"><header>${c.icon ? `<img class="crew-ico" src="${esc(c.icon)}" alt="" onerror="this.outerHTML='<span class=&quot;crew-ico e&quot;>🚀</span>'">` : `<span class="crew-ico e">${esc(c.emoji || '🚀')}</span>`}<div><h3>${esc(c.name)}</h3><small>${c.count} tripulante${c.count === 1 ? '' : 's'}</small></div></header>${(() => { const ln = Object.entries(D.crewLeaders || {}).find(([k]) => crewKey(k) === crewKey(c.name)); if (!ln) return ''; const p = personIn(crewPeople, ln[1]) || {}, n = p.name || ln[1]; return `<div class="crew-lead"><span class="avatar xs" style="--h:${(n.length * 53 + 260) % 360}">${esc((Array.from(n.trim())[0] || '?').toUpperCase())}${p.avatar ? `<img src="${esc(p.avatar)}" alt="" loading="lazy" onerror="this.remove()">` : ''}</span><span>👑 Líder: <b>${esc(n)}</b></span></div>`; })()}
         <div class="crew-people">${c.members.map(m => { const n = String(m.name || '?'); return `<span class="avatar xs" title="${esc(n)}" style="--h:${(n.length * 53 + 260) % 360}">${esc((Array.from(n.trim())[0] || '?').toUpperCase())}${m.avatar ? `<img src="${esc(m.avatar)}" alt="" loading="lazy" onerror="this.remove()">` : ''}</span>`; }).join('')}${c.count > c.members.length ? `<span class="crew-more">+${c.count - c.members.length}</span>` : ''}</div></article>`;
     }).join('');
     $('#crewCta').textContent = D.crewCta || '';
@@ -859,7 +862,7 @@
     const inviteApi = m ? 'https://discord.com/api/v10/invites/' + m[1] + '?with_counts=true' : null;
     let useApi = location.protocol.startsWith('http'), lastEv = '', lastStaff = '';
     // nomes que aparecem no site (Hall da Fama e vencedores) para buscar a foto de cada um
-    const NAMES = [...new Set([...(D.hall || []).map(h => h.name), ...(D.past || []).map(e => e.winner), ...Object.values(D.crewLeaders || {})].filter(Boolean))];
+    const NAMES = [...new Set([...(D.hall || []).map(h => h.name), ...(D.past || []).map(e => e.winner), ...Object.values(D.crewLeaders || {})].filter(Boolean).map(n => idOf(n) || n))];
     const API_URL = '/api/discord' + (NAMES.length ? '?names=' + encodeURIComponent(NAMES.join(',')) : '');
     const changed = (k, v) => { const s = JSON.stringify(v); if (s === k.v) return false; k.v = s; return true; };
     const seen = { people: {}, srv: {}, map: {}, pl: {}, sup: {}, ev: {}, bd: {}, crew: {} };
