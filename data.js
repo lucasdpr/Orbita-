@@ -10,6 +10,8 @@ window.ORBITA = {
   // Meta de impulsos mostrada na barra de "Apoiadores" (a contagem atual vem do Discord). Atualize quando a meta mudar.
   boostGoal: 33,
   // Texto do convite na seção "Tripulações" (os grupos vêm sozinhos do Discord: cargos com 【TRP】).
+  // Líder de cada tripulação (nome da tripulação -> nome no Discord). Aparece com coroa no site.
+  crewLeaders: { "Os Acafeinados": "elcafezin", "Saturn": "Soninho" },
   crewCta: "💎 Quer criar a sua tripulação? Vire VIP e fale com a staff!",
   members: 1300,
 
