@@ -6,6 +6,10 @@
 //   POST ?a=poll   {title, options}-> staff cria votação;  POST ?a=close {id} -> staff encerra
 //   GET  ?a=rsvp&keys=k1,k2        -> quem confirmou presença em cada evento
 //   POST ?a=rsvp   {key, on}       -> "Eu vou!" / desistir
+//   POST ?a=checkin                -> check-in do dia (7 dias seguidos = 1 foguete 🚀)
+//   GET  ?a=rank                   -> ranking de foguetes e de recrutadores
+//   POST ?a=invite                 -> cria (ou devolve) o convite pessoal do Discord
+//   POST ?a=attend {key}           -> staff: confere quem confirmou e está numa call agora
 // Dados de votos e presença ficam no Postgres (Neon, DATABASE_URL). Aniversário segue no canal escondido do bot.
 const S = require('./_session');
 const B = require('./_birthdays');
@@ -16,13 +20,8 @@ const dc = async (path, method = 'GET', body) => {
   if (!r.ok) { const e = new Error('discord ' + r.status); e.status = r.status; throw e; }
   return r.status === 204 ? null : r.json();
 };
-async function sql(query, params = []) {
-  const cs = process.env.DATABASE_URL; if (!cs) throw Object.assign(new Error('banco não configurado'), { status: 503 });
-  const r = await fetch(`https://${new URL(cs).hostname}/sql`, { method: 'POST', headers: { 'Neon-Connection-String': cs, 'Content-Type': 'application/json' }, body: JSON.stringify({ query, params }) });
-  const j = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error('banco: ' + (j.message || r.status));
-  return j.rows || [];
-}
+const DB = require('./_db');
+const sql = DB.sql;
 let G = { id: process.env.DISCORD_GUILD_ID || '', at: 0, chans: null, roles: null };
 async function guild() {
   if (G.id && G.chans && Date.now() - G.at < 5 * 60e3) return G;
@@ -59,7 +58,17 @@ module.exports = async (req, res) => {
       const rec = g.chans.find(B.isRecordsChannel);
       if (rec) { const map = B.recordsMap(await B.readMessages(p => dc(p), rec.id), (await dc('/users/@me')).id, null); const b = map.get(me.id); if (b) bday = { d: b.d, m: b.m, monthName: B.MONTH_NAMES[b.m - 1], days: B.daysUntil(b, B.todayBR()) }; }
       const staff = m.roles.some(id => strongRoles(g.roles).has(id));
-      return res.status(200).json({ ok: true, user: { ...me, member: true }, profile: { joined: m.joined_at, booster: m.premium_since || null, level: lv, roles: show, bday, staff } });
+      let game = null;
+      try {
+        await DB.ensurePlayer(me);
+        const [p] = await sql(`select streak::int as streak, best::int as best, rockets::int as rockets, checkins::int as checkins, last_day::text as last_day, invite_code, (oauth is not null) as linked,
+            (select count(*)::int from attendance where user_id = $1) as eventos from players where user_id = $1`, [me.id]);
+        const today = DB.dayBR(), yest = DB.dayBR(-1), last = DB.isoDay(p.last_day);
+        const streak = last === today || last === yest ? +p.streak : 0;
+        game = { streak, best: +p.best, rockets: +p.rockets, checkins: +p.checkins, today: last === today, eventos: +p.eventos, linked: p.linked === true || p.linked === 't' || p.linked === 'true',
+          invite: p.invite_code ? 'https://discord.gg/' + p.invite_code : null, recruits: await DB.recruitsOf(me.id).catch(() => 0) };
+      } catch (e) { game = null; }
+      return res.status(200).json({ ok: true, user: { ...me, member: true }, profile: { joined: m.joined_at, booster: m.premium_since || null, level: lv, roles: show, bday, staff, game } });
     }
 
     // ---------- aniversário pelo site ----------
@@ -125,6 +134,69 @@ module.exports = async (req, res) => {
       else await sql('delete from rsvps where event_key = $1 and user_id = $2', [key, me.id]);
       return res.status(200).json({ ok: true });
     }
+    // ---------- check-in diário: 7 dias seguidos = 1 foguete ----------
+    if (a === 'checkin' && req.method === 'POST') {
+      if (!need()) return;
+      await DB.ensurePlayer(me);
+      const today = DB.dayBR(), yest = DB.dayBR(-1);
+      // tudo numa instrução só (sem corrida entre dois cliques): só conta se ainda não fez hoje
+      const [p] = await sql(`update players set
+          streak = case when last_day = $2::date then streak + 1 else 1 end,
+          checkins = checkins + 1, last_day = $3::date
+        where user_id = $1 and (last_day is null or last_day < $3::date)
+        returning streak::int as streak`, [me.id, yest, today]);
+      if (!p) return res.status(200).json({ ok: true, already: true });
+      const launched = +p.streak % 7 === 0;
+      const [q] = await sql(`update players set best = greatest(best, streak), rockets = rockets + $2, last_launch = case when $2 = 1 then $3::date else last_launch end
+        where user_id = $1 returning rockets::int as rockets, best::int as best`, [me.id, launched ? 1 : 0, today]);
+      await DB.pushLinked(me.id, me.name);   // atualiza o cargo vinculado (erros não derrubam o check-in)
+      return res.status(200).json({ ok: true, streak: +p.streak, rockets: +q.rockets, best: +q.best, launched });
+    }
+
+    // ---------- ranking ----------
+    if (a === 'rank') {
+      const rockets = await sql(`select name, avatar, rockets::int as rockets, streak::int as streak, last_day::text as last_day, last_launch::text as last_launch
+        from players where rockets > 0 or streak > 0 order by rockets desc, streak desc, checkins desc limit 10`);
+      const today = DB.dayBR(), yest = DB.dayBR(-1), recent = DB.dayBR(-3);
+      const inv = await sql('select name, avatar, invite_code, invite_channel from players where invite_code is not null');
+      const uses = inv.length ? await DB.inviteUses(inv[0].invite_channel).catch(() => ({})) : {};
+      const recruiters = inv.map(p => ({ name: p.name, avatar: p.avatar, n: +(uses[p.invite_code] || 0) })).filter(p => p.n > 0).sort((x, y) => y.n - x.n).slice(0, 10);
+      res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=30, stale-while-revalidate=60');
+      return res.status(200).json({ ok: true, rockets: rockets.map(p => { const last = DB.isoDay(p.last_day); return { name: p.name, avatar: p.avatar, rockets: +p.rockets, streak: last === today || last === yest ? +p.streak : 0, launched: !!p.last_launch && DB.isoDay(p.last_launch) >= recent }; }), recruiters });
+    }
+
+    // ---------- convite pessoal (recrutamento) ----------
+    if (a === 'invite' && req.method === 'POST') {
+      if (!need()) return;
+      await DB.ensurePlayer(me);
+      const [p] = await sql('select invite_code from players where user_id = $1', [me.id]);
+      if (p && p.invite_code) return res.status(200).json({ ok: true, invite: 'https://discord.gg/' + p.invite_code });
+      const g = await guild();
+      const key = c => String(c.name).normalize('NFKD').replace(/[^a-z0-9]/gi, '').toLowerCase();
+      const ch = g.chans.find(c => c.type === 0 && key(c.name) === 'regras') || g.chans.find(c => c.type === 0 && key(c.name).includes('batepapo'));
+      let inv;
+      try { inv = await dc(`/channels/${ch.id}/invites`, 'POST', { max_age: 0, max_uses: 0, unique: true }); }
+      catch (e) { return res.status(200).json({ ok: false, error: e.status === 403 ? 'o bot ainda não tem a permissão "Criar convite". Avise a staff!' : 'não deu para criar o convite agora' }); }
+      await sql('update players set invite_code = $2, invite_channel = $3 where user_id = $1', [me.id, inv.code, ch.id]);
+      return res.status(200).json({ ok: true, invite: 'https://discord.gg/' + inv.code });
+    }
+
+    // ---------- presença comprovada (staff) ----------
+    if (a === 'attend' && req.method === 'POST') {
+      if (!need()) return;
+      const g = await guild(), m = await dc(`/guilds/${g.id}/members/${me.id}`).catch(() => null);
+      if (!m || !m.roles.some(id => strongRoles(g.roles).has(id))) return res.status(403).json({ ok: false, error: 'só a staff pode fazer isso' });
+      const key = clean((await readBody(req)).key, 80); if (!key) return res.status(400).json({ ok: false, error: 'evento inválido' });
+      const list = await sql('select user_id, name from rsvps where event_key = $1 limit 80', [key]);
+      const present = [], absent = [];
+      for (const r of list) {   // pergunta ao Discord em que call cada pessoa está agora
+        const vs = await dc(`/guilds/${g.id}/voice-states/${r.user_id}`).catch(() => null);
+        if (vs && vs.channel_id) { present.push(r); await sql('insert into attendance (event_key, user_id) values ($1, $2) on conflict do nothing', [key, r.user_id]); await DB.pushLinked(r.user_id, r.name); }
+        else absent.push(r);
+      }
+      return res.status(200).json({ ok: true, present: present.map(r => r.name), absent: absent.map(r => r.name) });
+    }
+
     return res.status(400).json({ ok: false, error: 'ação desconhecida' });
   } catch (e) {
     return res.status(e.status === 503 ? 503 : 502).json({ ok: false, error: e.message });

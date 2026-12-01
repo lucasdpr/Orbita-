@@ -32,6 +32,7 @@
     box.innerHTML = `<div class="card c-profile">
       <div class="c-head">${av(ME, 'lg')}<div><h3>${esc(ME.name)}</h3><div class="c-tags">${p.level ? `<span class="lvl">${esc(p.level.emoji)} Nv. ${p.level.n} · ${esc(p.level.name)}</span>` : ''}${days !== null ? `<span class="days">🛰️ ${days} dia${days === 1 ? '' : 's'} na Órbita</span>` : ''}${p.booster ? '<span class="days">💎 Booster</span>' : ''}${p.staff ? '<span class="days">🛸 Staff</span>' : ''}</div></div><a class="c-out" href="/api/auth?step=logout&back=${back()}">Sair</a></div>
       ${(p.roles || []).length ? `<div class="c-roles">${p.roles.map(r => `<span>${esc(r.emoji)} ${esc(r.name)}</span>`).join('')}</div>` : ''}
+      ${checkinHTML(p.game)}
       <div class="c-bday"><b>🎂 Meu aniversário</b>${b ? `<p>${b.d} de ${esc(b.monthName)} · ${b.days === 0 ? '🎉 é hoje!' : b.days === 1 ? 'amanhã!' : `faltam ${b.days} dias`}</p>` : '<p>Ainda não cadastrado.</p>'}
         <form id="bdForm" class="c-form"><select id="bdD" aria-label="Dia">${Array.from({ length: 31 }, (_, i) => `<option${b && b.d === i + 1 ? ' selected' : ''}>${i + 1}</option>`).join('')}</select><select id="bdM" aria-label="Mês">${MONTHS.map((m, i) => `<option value="${i + 1}"${b && b.m === i + 1 ? ' selected' : ''}>${m}</option>`).join('')}</select><button class="btn small">${b ? 'Alterar' : 'Salvar'}</button></form><small id="bdMsg">Só dia e mês. No dia, a Órbita inteira te dá parabéns. 🎉</small></div>
     </div>`;
@@ -41,6 +42,39 @@
       btn.disabled = false;
       if (j.ok) { PROFILE.bday = j.bday; renderProfile(); $('#bdMsg').textContent = '✅ Aniversário salvo!'; } else $('#bdMsg').textContent = '❌ ' + (j.error || 'Não deu certo.');
     };
+  }
+
+  // ---------- check-in diário: 7 dias seguidos = 1 foguete ----------
+  function checkinHTML(g) {
+    if (!g) return '';
+    const fill = g.today ? (g.streak % 7 || 7) : g.streak % 7;
+    return `<div class="c-fuel"><div class="c-fuel-top"><b>🚀 Diário de bordo</b><span>${g.rockets} foguete${g.rockets === 1 ? '' : 's'} lançado${g.rockets === 1 ? '' : 's'}</span></div>
+      <div class="c-tank" aria-label="${fill} de 7 dias">${Array.from({ length: 7 }, (_, i) => `<i class="${i < fill ? 'on' : ''}"></i>`).join('')}<span class="c-rocket">🚀</span></div>
+      <p>${g.today ? `✅ Check-in de hoje feito! Sequência: <b>${g.streak} dia${g.streak === 1 ? '' : 's'}</b>. Volte amanhã.` : g.streak ? `Sequência: <b>${g.streak} dia${g.streak === 1 ? '' : 's'}</b>. Faça o check-in de hoje para não perder!` : 'Faça check-in todo dia: com 7 dias seguidos, seu foguete decola! 🔥'}</p>
+      ${g.today ? '' : '<button class="btn" id="ckBtn">⛽ Fazer check-in de hoje</button>'}
+      <small>Recorde: ${g.best} dia${g.best === 1 ? '' : 's'} seguidos · ${g.eventos} evento${g.eventos === 1 ? '' : 's'} com presença confirmada</small>
+      ${g.linked ? '<small class="c-linked">🔗 Seus números aparecem no Discord (cargos vinculados)</small>' : '<a class="c-link" href="/api/auth?step=login&linked=1&back=%2F%23perfil">🔗 Mostrar meus foguetes no Discord (cargos vinculados)</a>'}</div>`;
+  }
+  function launch() {
+    const el = document.createElement('div'); el.className = 'c-launch'; el.innerHTML = '<span>🚀</span><b>FOGUETE LANÇADO!</b><small>7 dias seguidos de check-in. Você subiu no ranking!</small>';
+    document.body.appendChild(el); setTimeout(() => el.remove(), 4200);
+  }
+  document.addEventListener('click', async e => {
+    const b = e.target.closest('#ckBtn'); if (!b) return;
+    b.disabled = true;
+    const r = await api('checkin', {});
+    if (!r.ok) { alert(r.error || 'Não deu certo.'); b.disabled = false; return; }
+    if (r.launched) launch();
+    const j = await api('me'); PROFILE = j.profile || PROFILE; renderProfile(); renderRank();
+  });
+
+  // ---------- ranking de foguetes ----------
+  async function renderRank() {
+    const box = $('#rankList'); if (!box) return;
+    const j = await api('rank');
+    const list = j.ok ? j.rockets : [];
+    box.innerHTML = list.length ? list.map((p, i) => `<li class="${p.launched ? 'hot' : ''}"><span class="pos">${['🥇', '🥈', '🥉'][i] || (i + 1) + 'º'}</span>${av(p, 'sm')}<span class="nm">${esc(p.name)}${p.launched ? ' <em>🚀 acabou de lançar!</em>' : ''}</span><span class="rk">🚀 ${p.rockets}</span><span class="st">🔥 ${p.streak}</span></li>`).join('')
+      : '<li class="empty">Ninguém lançou foguete ainda. Faça seu check-in e seja a primeira pessoa! 🚀</li>';
   }
 
   // ---------- votações ----------
@@ -64,6 +98,13 @@
       renderPolls();
     }
     if (close && confirm('Encerrar esta votação?')) { await api('close', { id: +close.dataset.close }); renderPolls(); }
+    const at = e.target.closest('.ev-attend');
+    if (at) {
+      at.disabled = true; at.textContent = '⏳ Conferindo quem está na call…';
+      const j = await api('attend', { key: at.dataset.key });
+      alert(j.ok ? `✅ Na call agora (${j.present.length}): ${j.present.join(', ') || 'ninguém'}\n\n❌ Não estão (${j.absent.length}): ${j.absent.join(', ') || 'ninguém'}` : (j.error || 'Não deu certo.'));
+      at.disabled = false; at.textContent = '📍 Conferir presença (staff)';
+    }
     const go = e.target.closest('.ev-go');
     if (go) {
       if (!ME) { location.href = loginUrl('#eventos'); return; }
@@ -90,7 +131,7 @@
     for (const s of document.querySelectorAll('.ev-rsvp[data-key]')) {
       const r = data[s.dataset.key] || { n: 0, people: [], mine: false };
       s.innerHTML = `<div class="ev-people">${r.people.slice(0, 8).map(p => av(p, 'xs')).join('')}${r.n > 8 ? `<span class="more">+${r.n - 8}</span>` : ''}<small>${r.n ? `${r.n} vai${r.n === 1 ? '' : 'o'}` : 'Seja a primeira pessoa a confirmar!'}</small></div>
-        <button class="btn small ev-go${r.mine ? ' on' : ''}" data-key="${esc(s.dataset.key)}" data-on="${r.mine ? '0' : '1'}">${r.mine ? '✔ Eu vou!' : '🙋 Eu vou!'}</button>`;
+        <button class="btn small ev-go${r.mine ? ' on' : ''}" data-key="${esc(s.dataset.key)}" data-on="${r.mine ? '0' : '1'}">${r.mine ? '✔ Eu vou!' : '🙋 Eu vou!'}</button>${PROFILE && PROFILE.staff && r.n ? `<button class="ev-attend" data-key="${esc(s.dataset.key)}">📍 Conferir presença (staff)</button>` : ''}`;
     }
   }
   async function loadRsvp() {
@@ -107,6 +148,6 @@
     if (/[?&]login=erro/.test(location.search)) setTimeout(() => alert('O login com o Discord não deu certo. Tente de novo.'), 300);
     const j = await api('me');
     ME = j.user || null; PROFILE = j.profile || null;
-    renderNav(); renderProfile(); renderPolls(); setupPollForm(); loadRsvp();
+    renderNav(); renderProfile(); renderPolls(); setupPollForm(); loadRsvp(); renderRank();
   })();
 })();

@@ -6,6 +6,7 @@
 // Precisa no Vercel: DISCORD_CLIENT_SECRET (do portal do bot) e SESSION_SECRET.
 const crypto = require('crypto');
 const S = require('./_session');
+const DB = require('./_db');
 const API = 'https://discord.com/api/v10';
 const CLIENT_ID = process.env.DISCORD_CLIENT_ID || '1574944358103257178';
 const SITE = 'https://orbita-blue-psi.vercel.app';
@@ -34,8 +35,11 @@ module.exports = async (req, res) => {
 
   if (step === 'login') {
     const state = crypto.randomBytes(16).toString('hex');
-    S.setCookie(res, 'orbita_state', state + '|' + safeBack(q.back), 600);
-    return redirect(`https://discord.com/oauth2/authorize?client_id=${CLIENT_ID}&response_type=code&scope=identify&prompt=none&redirect_uri=${encodeURIComponent(REDIRECT)}&state=${state}`);
+    // linked=1: também pede para atualizar os Cargos Vinculados (foguetes, sequência, recrutas, eventos)
+    const linked = q.linked === '1';
+    S.setCookie(res, 'orbita_state', state + '|' + safeBack(linked && !q.back ? '/#perfil' : q.back), 600);
+    const scope = linked ? 'identify role_connections.write' : 'identify';
+    return redirect(`https://discord.com/oauth2/authorize?client_id=${CLIENT_ID}&response_type=code&scope=${encodeURIComponent(scope)}${linked ? '' : '&prompt=none'}&redirect_uri=${encodeURIComponent(REDIRECT)}&state=${state}`);
   }
 
   if (step === 'callback') {
@@ -52,7 +56,16 @@ module.exports = async (req, res) => {
       if (!u.id) throw new Error('sem usuário');
       const m = await guildMember(u.id).catch(() => null);
       const avatar = u.avatar ? `https://cdn.discordapp.com/avatars/${u.id}/${u.avatar}.png?size=128` : null;
-      S.startSession(res, { id: u.id, name: (m && m.nick) || u.global_name || u.username, avatar, member: !!m });
+      const name = (m && m.nick) || u.global_name || u.username;
+      S.startSession(res, { id: u.id, name, avatar, member: !!m });
+      // autorizou os Cargos Vinculados? guarda o acesso (criptografado) e já manda os números atuais
+      if (m && String(tok.scope || '').includes('role_connections.write') && process.env.DATABASE_URL) {
+        try {
+          await DB.ensurePlayer({ id: u.id, name, avatar });
+          await DB.sql('update players set oauth = $2 where user_id = $1', [u.id, DB.seal({ access: tok.access_token, refresh: tok.refresh_token, exp: Date.now() + tok.expires_in * 1000 })]);
+          await DB.pushLinked(u.id, name);
+        } catch (e) { /* o login continua mesmo se isso falhar */ }
+      }
       return redirect(safeBack(back));
     } catch (e) {
       return redirect(safeBack(back) + (safeBack(back).includes('?') ? '&' : '?') + 'login=erro');
