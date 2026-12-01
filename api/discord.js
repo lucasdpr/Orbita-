@@ -245,6 +245,11 @@ module.exports = async (req, res) => {
         name: String(r.name).replace(/【.*?】/g, '').trim(), emoji: (String(r.name).match(/【\s*(.*?)\s*】/) || [])[1] || '🏆',
         members: members.filter(m => m.roles.includes(r.id)).slice(0, 12).map(m => ({ name: displayName(m), avatar: avatarOf(m, GUILD_ID) }))
       }));
+      // cargos só de ícone, como 【💻】 (aparecem como símbolo no perfil): quem tem cada um
+      out.iconRoles = Object.fromEntries(roles.value.filter(r => !r.managed && /^\s*【[^】]+】\s*$/.test(r.name || '')).map(r => [
+        (String(r.name).match(/【\s*(.*?)\s*】/) || [])[1],
+        members.filter(m => m.roles.includes(r.id)).slice(0, 5).map(m => ({ name: displayName(m), avatar: avatarOf(m, GUILD_ID), level: levelOf(m), joined: m.joined_at || null }))
+      ]));
       // fundador = dono do servidor
       const owner = members.find(m => m.user.id === g.owner_id);
       if (owner) out.owner = { name: displayName(owner), avatar: avatarOf(owner, GUILD_ID), level: levelOf(owner), joined: owner.joined_at || null };
