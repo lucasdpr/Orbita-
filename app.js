@@ -372,6 +372,16 @@
     const n = String(p.name || '?'), first = (Array.from(n.trim())[0] || '?').toUpperCase();
     return `<div class="person"><span class="avatar sm" style="--h:${(n.length * 47 + 200) % 360}">${esc(first)}${p.avatar ? `<img src="${esc(p.avatar)}" alt="" loading="lazy" onerror="this.remove()">` : ''}</span><b>${esc(n)}</b>${extra ? `<small>${esc(extra)}</small>` : ''}${badges(p)}</div>`;
   }
+  function renderCrews(list) {
+    const sec = $('#tripulacoes'); if (!sec || !list.length) return;
+    $('#crewList').innerHTML = list.map(c => {
+      const col = /^#[0-9a-f]{6}$/i.test(c.color || '') ? c.color : '#b86bff';
+      return `<article class="crew" style="--c:${col}"><header>${c.icon ? `<img class="crew-ico" src="${esc(c.icon)}" alt="" onerror="this.outerHTML='<span class=&quot;crew-ico e&quot;>🚀</span>'">` : `<span class="crew-ico e">${esc(c.emoji || '🚀')}</span>`}<div><h3>${esc(c.name)}</h3><small>${c.count} tripulante${c.count === 1 ? '' : 's'}</small></div></header>
+        <div class="crew-people">${c.members.map(m => { const n = String(m.name || '?'); return `<span class="avatar xs" title="${esc(n)}" style="--h:${(n.length * 53 + 260) % 360}">${esc((Array.from(n.trim())[0] || '?').toUpperCase())}${m.avatar ? `<img src="${esc(m.avatar)}" alt="" loading="lazy" onerror="this.remove()">` : ''}</span>`; }).join('')}${c.count > c.members.length ? `<span class="crew-more">+${c.count - c.members.length}</span>` : ''}</div></article>`;
+    }).join('');
+    $('#crewCta').textContent = D.crewCta || '';
+    sec.hidden = false;
+  }
   function renderBirthdays(b) {
     const sec = $('#aniversarios'); if (!sec) return;
     $('#bdBtn').href = b.url || D.invite;
@@ -848,7 +858,7 @@
     const NAMES = [...new Set([...(D.hall || []).map(h => h.name), ...(D.past || []).map(e => e.winner)].filter(Boolean))];
     const API_URL = '/api/discord' + (NAMES.length ? '?names=' + encodeURIComponent(NAMES.join(',')) : '');
     const changed = (k, v) => { const s = JSON.stringify(v); if (s === k.v) return false; k.v = s; return true; };
-    const seen = { people: {}, srv: {}, map: {}, pl: {}, sup: {}, ev: {}, bd: {} };
+    const seen = { people: {}, srv: {}, map: {}, pl: {}, sup: {}, ev: {}, bd: {}, crew: {} };
     function apply(j) {
       if (Number.isFinite(j.members) && j.members > 0) {
         show(j.members);
@@ -863,6 +873,7 @@
       if (j.people && changed(seen.people, j.people)) { renderHall(j.people); renderPast(j.people); }
       if (j.server && changed(seen.srv, j.server)) renderServer(j.server);
       if (j.birthdays && changed(seen.bd, j.birthdays)) renderBirthdays(j.birthdays);
+      if (Array.isArray(j.crews) && changed(seen.crew, j.crews)) renderCrews(j.crews);
       if (Array.isArray(j.eventRoles) && changed(seen.ev, j.eventRoles)) { EVENT_ROLES = j.eventRoles; renderPast(); }
       if (Array.isArray(j.map) && j.map.length && changed(seen.map, j.map)) setCats(j.map);
       if (Array.isArray(j.planets) && changed(seen.pl, j.planets)) {

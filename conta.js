@@ -18,7 +18,7 @@
     let box = $('#navMe'); if (!box) { box = document.createElement('span'); box.id = 'navMe'; menu.insertBefore(box, menu.querySelector('[data-invite]')); }
     box.innerHTML = ME && ME.member
       ? `<a class="nav-me" href="#perfil" title="Minha Órbita">${av(ME, 'sm')}<span>${esc(ME.name)}</span></a>`
-      : `<a class="btn small discord" href="${loginUrl('#perfil')}">Entrar com Discord</a>`;
+      : `<a class="btn small discord" href="${loginUrl('#perfil')}" title="Entrar com Discord">Login</a>`;
   }
 
   // ---------- Minha Órbita ----------

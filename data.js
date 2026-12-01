@@ -9,6 +9,8 @@ window.ORBITA = {
   invite: "https://discord.gg/aD2ArYSsm4",
   // Meta de impulsos mostrada na barra de "Apoiadores" (a contagem atual vem do Discord). Atualize quando a meta mudar.
   boostGoal: 33,
+  // Texto do convite na seção "Tripulações" (os grupos vêm sozinhos do Discord: cargos com 【TRP】).
+  crewCta: "💎 Quer criar a sua tripulação? Vire VIP e fale com a staff!",
   members: 1300,
 
   // Música de fundo: trilha original da Órbita (arquivo próprio, em loop). volume de 0 a 1.
