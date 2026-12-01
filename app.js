@@ -376,6 +376,7 @@
   const crewKey = s => String(s || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '');
   function renderCrews(list = lastCrews) {
     lastCrews = list;
+    const hidden = (D.crewHidden || []).map(crewKey); list = list.filter(c => !hidden.includes(crewKey(c.name)));
     const sec = $('#tripulacoes'); if (!sec || !list.length) return;
     $('#crewList').innerHTML = list.map(c => {
       const col = /^#[0-9a-f]{6}$/i.test(c.color || '') ? c.color : '#b86bff';
