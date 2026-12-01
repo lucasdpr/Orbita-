@@ -239,14 +239,25 @@ module.exports = async (req, res) => {
       const vr = vipRoles(roles.value);
       out.vipRoles = vr.map(r => r.name);
       out.vips = staffFrom(members, roles.value, vr).slice(0, 100);
+      const leaderRoles = new Set(roles.value.filter(r => !r.managed && /lider/.test(norm(r.name))).map(r => r.id));
+      // troféus: cargos com 🏆 ou 👑 dentro do 【】 (ex.: 【⚽🏆】Campeão Bolão Copa). Quem tem o cargo é campeão.
+      out.trophies = roles.value.filter(r => !r.managed && /【[^】]*(🏆|👑)[^】]*】/.test(r.name || '') && !/ticket/i.test(r.name)).sort((x, y) => y.position - x.position).map(r => ({
+        name: String(r.name).replace(/【.*?】/g, '').trim(), emoji: (String(r.name).match(/【\s*(.*?)\s*】/) || [])[1] || '🏆',
+        members: members.filter(m => m.roles.includes(r.id)).slice(0, 12).map(m => ({ name: displayName(m), avatar: avatarOf(m, GUILD_ID) }))
+      }));
+      // fundador = dono do servidor
+      const owner = members.find(m => m.user.id === g.owner_id);
+      if (owner) out.owner = { name: displayName(owner), avatar: avatarOf(owner, GUILD_ID), level: levelOf(owner), joined: owner.joined_at || null };
       // tripulações (guildas): todo cargo com a etiqueta 【TRP】 entra sozinho, com cor, ícone e membros
       out.crews = roles.value.filter(r => /TRP/.test(String(r.name).normalize('NFKD').toUpperCase()) && !r.managed).map(r => {
         const ms = members.filter(m => m.roles.includes(r.id)).sort((x, y) => ((levelOf(y) || {}).n || 0) - ((levelOf(x) || {}).n || 0));
+        const lead = ms.find(m => m.roles.some(id => leaderRoles.has(id)));
         return {
           name: String(r.name).replace(/【.*?】/g, '').replace(/^[╴╶─\s]+/, '').trim(),   // mantém as letras estilizadas do Discord
           color: r.color ? '#' + r.color.toString(16).padStart(6, '0') : null,
           icon: r.icon ? `${CDN}/role-icons/${r.id}/${r.icon}.png?size=64` : null, emoji: r.unicode_emoji || null,
-          count: ms.length, members: ms.slice(0, 24).map(m => ({ name: displayName(m), avatar: avatarOf(m, GUILD_ID) }))
+          count: ms.length, members: ms.slice(0, 24).map(m => ({ name: displayName(m), avatar: avatarOf(m, GUILD_ID) })),
+          leader: lead ? { name: displayName(lead), avatar: avatarOf(lead, GUILD_ID) } : null
         };
       }).sort((x, y) => y.count - x.count);
       out.eventRoles = eventRoles(roles.value).map(r => ({
