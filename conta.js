@@ -85,20 +85,22 @@
   }
 
   // ---------- "Eu vou!" nos eventos ----------
-  let rsvpTimer = null;
-  async function loadRsvp() {
-    const slots = [...document.querySelectorAll('.ev-rsvp[data-key]')]; if (!slots.length) return;
-    const keys = [...new Set(slots.map(s => s.dataset.key))].join(',');
-    const j = await api('rsvp', null, '&keys=' + encodeURIComponent(keys));
-    const data = j.ok ? j.rsvp : {};
-    for (const s of slots) {
+  let rsvpTimer = null, rsvpCache = null;
+  function fillRsvp(data) {
+    for (const s of document.querySelectorAll('.ev-rsvp[data-key]')) {
       const r = data[s.dataset.key] || { n: 0, people: [], mine: false };
       s.innerHTML = `<div class="ev-people">${r.people.slice(0, 8).map(p => av(p, 'xs')).join('')}${r.n > 8 ? `<span class="more">+${r.n - 8}</span>` : ''}<small>${r.n ? `${r.n} vai${r.n === 1 ? '' : 'o'}` : 'Seja a primeira pessoa a confirmar!'}</small></div>
         <button class="btn small ev-go${r.mine ? ' on' : ''}" data-key="${esc(s.dataset.key)}" data-on="${r.mine ? '0' : '1'}">${r.mine ? '✔ Eu vou!' : '🙋 Eu vou!'}</button>`;
     }
   }
+  async function loadRsvp() {
+    const slots = [...document.querySelectorAll('.ev-rsvp[data-key]')]; if (!slots.length) return;
+    const keys = [...new Set(slots.map(s => s.dataset.key))].join(',');
+    const j = await api('rsvp', null, '&keys=' + encodeURIComponent(keys));
+    if (j.ok) { rsvpCache = j.rsvp; fillRsvp(rsvpCache); }
+  }
   const evBox = $('#events');
-  if (evBox) new MutationObserver(() => { clearTimeout(rsvpTimer); rsvpTimer = setTimeout(loadRsvp, 200); }).observe(evBox, { childList: true });
+  if (evBox) new MutationObserver(() => { if (rsvpCache) fillRsvp(rsvpCache); clearTimeout(rsvpTimer); rsvpTimer = setTimeout(loadRsvp, 200); }).observe(evBox, { childList: true });
 
   // ---------- início ----------
   (async () => {
