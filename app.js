@@ -294,7 +294,7 @@
     lastPeople = people;
     $('#pastEvents').innerHTML = [...(D.past || [])].sort((x, y) => (x.sort || '9999').localeCompare(y.sort || '9999')).map(e => {
       const p = personIn(people, e.winner);
-      return `<article class="card glow ev done reveal in"><span class="tag">${esc(e.tag)}</span><div class="ev-ico">${esc(e.emoji)}</div><h3>${esc(e.title)}</h3><p>${esc(e.desc)}</p>${e.winner ? `<div class="winner">${p ? `<img class="win-av" src="${esc(p.avatar)}" alt="" loading="lazy" onerror="this.remove()">` : ''}<span class="trophy">🏆</span><div><small>Vencedor</small><b>${esc(e.winner)}</b></div></div>` : ''}${(() => { const n = partOf(e); return n ? `<div class="ev-part">🎟️ ${n} participante${n === 1 ? '' : 's'}</div>` : ''; })()}<div class="count">✓ ${esc(e.when || 'Data a confirmar')}</div></article>`;
+      return `<article class="card glow ev done reveal in"><span class="tag">${esc(e.tag)}</span><div class="ev-ico">${esc(e.emoji)}</div><h3>${esc(e.title)}</h3><p>${esc(e.desc)}</p>${e.winner ? `<div class="winner">${p ? `<img class="win-av" src="${esc(p.avatar)}" alt="" loading="lazy" onerror="this.remove()">` : ''}<span class="trophy">🏆</span><div><small>Vencedor</small><b>${esc((p && p.name) || e.winner)}</b></div></div>` : ''}${(() => { const n = partOf(e); return n ? `<div class="ev-part">🎟️ ${n} participante${n === 1 ? '' : 's'}</div>` : ''; })()}<div class="count">✓ ${esc(e.when || 'Data a confirmar')}</div></article>`;
     }).join('');
   }
   renderPast();
@@ -341,7 +341,7 @@
     $('#hallList').innerHTML = D.hall.map(h => {
       const p = personIn(people, h.name);
       const face = p ? `<div class="hall-av"><span class="hall-em">${esc(h.emoji)}</span><img src="${esc(p.avatar)}" alt="" loading="lazy" onerror="this.remove()"><span class="hall-badge">${esc(h.emoji)}</span></div>` : `<div class="em">${esc(h.emoji)}</div>`;
-      return `<div class="card glow">${face}<h3>${esc(h.name)}</h3><small>${esc(h.role)}</small>${badges(p)}</div>`;
+      return `<div class="card glow">${face}<h3>${esc((p && p.name) || h.name)}</h3><small>${esc(h.role)}</small>${badges(p)}</div>`;
     }).join('');
   }
   renderHall();
