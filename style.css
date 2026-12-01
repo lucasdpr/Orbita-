@@ -620,3 +620,6 @@ img.lite-sun{position:absolute;inset:-100%;width:300%;height:300%;max-width:none
 #menu a{white-space:nowrap}
 .nav-me span{max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media (max-width:1360px) and (min-width:901px){#menu{gap:2px}#menu a{padding-left:10px;padding-right:10px;font-size:.92rem}.nav-me span{display:none}}
+.crew-lead{display:flex;align-items:center;gap:10px;margin:-4px 0 14px;padding:8px 12px;border-radius:12px;background:rgba(255,209,102,.08);border:1px solid rgba(255,209,102,.35);font-size:.9rem}
+.crew-lead .avatar.xs{width:30px;height:30px;min-width:30px;margin:0;font-size:.75rem;box-shadow:0 0 0 2px #ffd166}
+.crew-lead b{color:#ffe7a8}
