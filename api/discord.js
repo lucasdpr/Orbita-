@@ -243,7 +243,7 @@ module.exports = async (req, res) => {
       out.crews = roles.value.filter(r => /TRP/.test(String(r.name).normalize('NFKD').toUpperCase()) && !r.managed).map(r => {
         const ms = members.filter(m => m.roles.includes(r.id)).sort((x, y) => ((levelOf(y) || {}).n || 0) - ((levelOf(x) || {}).n || 0));
         return {
-          name: String(r.name).normalize('NFKC').replace(/【.*?】/g, '').replace(/^[╴╶─\s]+/, '').trim(),
+          name: String(r.name).replace(/【.*?】/g, '').replace(/^[╴╶─\s]+/, '').trim(),   // mantém as letras estilizadas do Discord
           color: r.color ? '#' + r.color.toString(16).padStart(6, '0') : null,
           icon: r.icon ? `${CDN}/role-icons/${r.id}/${r.icon}.png?size=64` : null, emoji: r.unicode_emoji || null,
           count: ms.length, members: ms.slice(0, 24).map(m => ({ name: displayName(m), avatar: avatarOf(m, GUILD_ID) }))
