@@ -109,19 +109,21 @@ function eventRoles(roles) {
 
 function vipRoles(roles) { return roles.filter(r => !r.managed && r.id !== GUILD_ID && isVipRole(r)); }
 
+let ICON_ROLES = new Map();   // id do cargo só de ícone -> emoji
+const iconsOf = m => m.roles.map(id => ICON_ROLES.get(id)).filter(Boolean);
 function staffFrom(members, roles, chosen = staffRoles(roles)) {
   if (!chosen.length) return [];
   const byId = new Map(roles.map(r => [r.id, r])), wanted = new Set(chosen.map(r => r.id));
   return members.map(m => {
     const mine = m.roles.filter(id => wanted.has(id)).map(id => byId.get(id)).filter(Boolean).sort((a, b) => b.position - a.position);
-    return mine.length ? { name: displayName(m), avatar: avatarOf(m, GUILD_ID), role: mine[0].name, level: levelOf(m), joined: m.joined_at || null, _p: mine[0].position } : null;
+    return mine.length ? { name: displayName(m), avatar: avatarOf(m, GUILD_ID), role: mine[0].name, level: levelOf(m), joined: m.joined_at || null, icons: iconsOf(m), _p: mine[0].position } : null;
   }).filter(Boolean).sort((a, b) => b._p - a._p || a.name.localeCompare(b.name, 'pt-BR')).map(({ _p, ...s }) => s);
 }
 
 // acha a pessoa pelo nome que aparece no site (apelido, nome global ou usuário); exato > começa com > contém
 function findPerson(members, q) {
   // pelo ID da conta do Discord (não quebra quando a pessoa troca de nome)
-  if (/^\d{15,21}$/.test(String(q))) { const m = members.find(x => x.user.id === String(q)); return m ? { name: displayName(m), avatar: avatarOf(m, GUILD_ID), level: levelOf(m), joined: m.joined_at || null } : null; }
+  if (/^\d{15,21}$/.test(String(q))) { const m = members.find(x => x.user.id === String(q)); return m ? { name: displayName(m), avatar: avatarOf(m, GUILD_ID), level: levelOf(m), joined: m.joined_at || null, icons: iconsOf(m) } : null; }
   const nq = norm(q); if (!nq) return null;
   let best = null, score = 0;
   for (const m of members) {
@@ -132,7 +134,7 @@ function findPerson(members, q) {
     }
     if (score === 3) break;
   }
-  return best ? { name: displayName(best), avatar: avatarOf(best, GUILD_ID), level: levelOf(best), joined: best.joined_at || null } : null;
+  return best ? { name: displayName(best), avatar: avatarOf(best, GUILD_ID), level: levelOf(best), joined: best.joined_at || null, icons: iconsOf(best) } : null;
 }
 
 function readNames(req) {
@@ -235,6 +237,11 @@ module.exports = async (req, res) => {
       LEVELS = levelInfo(roles.value);
       const members = await allMembers(token);
       byMember = new Map(members.map(m => [m.user.id, m]));
+      // cargos só de ícone e o título deles: o cargo com nome que tem o mesmo 【emoji】 (ex.: 【🪐】Chefe-Administrativo); cores Premium não contam
+      const emo = r => ((String(r.name).match(/【\s*(.*?)\s*】/) || [])[1] || '').replace(/[\uFE0E\uFE0F]/g, '');
+      const iconRoles = roles.value.filter(r => !r.managed && /^\s*【[^】]+】\s*$/.test(r.name || ''));
+      ICON_ROLES = new Map(iconRoles.map(r => [r.id, emo(r)]));
+      out.iconTitles = Object.fromEntries(iconRoles.map(r => { const pair = roles.value.find(x => x.id !== r.id && emo(x) === emo(r) && !/premium/i.test(x.name) && String(x.name).replace(/【.*?】/g, '').trim()); return [emo(r), pair ? String(pair.name).replace(/【.*?】/g, '').replace(/[˚⋆｡✦✧·]+/g, '').trim() : null]; }));
       out.staff = staffFrom(members, roles.value);
       const vr = vipRoles(roles.value);
       out.vipRoles = vr.map(r => r.name);
@@ -248,11 +255,11 @@ module.exports = async (req, res) => {
       // cargos só de ícone, como 【💻】 (aparecem como símbolo no perfil): quem tem cada um
       out.iconRoles = Object.fromEntries(roles.value.filter(r => !r.managed && /^\s*【[^】]+】\s*$/.test(r.name || '')).map(r => [
         (String(r.name).match(/【\s*(.*?)\s*】/) || [])[1],
-        members.filter(m => m.roles.includes(r.id)).slice(0, 5).map(m => ({ name: displayName(m), avatar: avatarOf(m, GUILD_ID), level: levelOf(m), joined: m.joined_at || null }))
+        members.filter(m => m.roles.includes(r.id)).slice(0, 5).map(m => ({ name: displayName(m), avatar: avatarOf(m, GUILD_ID), level: levelOf(m), joined: m.joined_at || null, icons: iconsOf(m) }))
       ]));
       // fundador = dono do servidor
       const owner = members.find(m => m.user.id === g.owner_id);
-      if (owner) out.owner = { name: displayName(owner), avatar: avatarOf(owner, GUILD_ID), level: levelOf(owner), joined: owner.joined_at || null };
+      if (owner) out.owner = { name: displayName(owner), avatar: avatarOf(owner, GUILD_ID), level: levelOf(owner), joined: owner.joined_at || null, icons: iconsOf(owner) };
       // tripulações (guildas): todo cargo com a etiqueta 【TRP】 entra sozinho, com cor, ícone e membros
       out.crews = roles.value.filter(r => /TRP/.test(String(r.name).normalize('NFKD').toUpperCase()) && !r.managed).map(r => {
         const ms = members.filter(m => m.roles.includes(r.id)).sort((x, y) => ((levelOf(y) || {}).n || 0) - ((levelOf(x) || {}).n || 0));

@@ -278,7 +278,10 @@
     const n = Math.max(0, Math.floor((Date.now() - t) / 864e5));
     return `<span class="days" title="Entrou em ${esc(dayFmt.format(t))}">🛰️ ${n} dia${n === 1 ? '' : 's'}<span class="long"> na Órbita</span></span>`;
   };
-  const badges = p => p && (p.level || p.joined) ? `<div class="lvl-row">${lvlBadge(p.level)}${daysBadge(p.joined)}</div>` : '';
+  // títulos dos cargos de ícone (🪐 Chefe-Administrativo, 💻 Desenvolvedor...): vêm do Discord, com o data.js como reserva
+  let ICON_TITLES = {};
+  const iconChips = p => (p && p.icons || []).map(e => { const k = String(e).replace(/[\uFE0E\uFE0F]/g, ''); const t = ICON_TITLES[k] || ICON_TITLES[e] || (D.iconTitles || {})[k] || (D.iconTitles || {})[e]; return t && !(p.role && pkey(String(p.role)).includes(pkey(t))) ? `<span class="icon-chip">${esc(e)} ${esc(t)}</span>` : ''; }).join('');
+  const badges = p => p && (p.level || p.joined || (p.icons || []).length) ? `<div class="lvl-row">${lvlBadge(p.level)}${daysBadge(p.joined)}</div>${iconChips(p) ? `<div class="icon-row">${iconChips(p)}</div>` : ''}` : '';
   // acha a foto da pessoa sem ligar para maiúsculas/acentos ("Fim de festa" = "fim de festa")
   const idOf = name => { const k = pkey(name); const hit = Object.keys(D.ids || {}).find(n => pkey(n) === k); return hit ? D.ids[hit] : null; };
   const personIn = (people, name) => { if (!name) return null; const id = idOf(name); if (id && people[id]) return people[id]; if (people[name]) return people[name]; const k = pkey(name); const hit = Object.keys(people).find(n => pkey(n) === k); return hit ? people[hit] : null; };
@@ -881,6 +884,7 @@
     const changed = (k, v) => { const s = JSON.stringify(v); if (s === k.v) return false; k.v = s; return true; };
     const seen = { people: {}, srv: {}, map: {}, pl: {}, sup: {}, ev: {}, bd: {}, crew: {}, tro: {} };
     function apply(j) {
+      if (j.iconTitles) ICON_TITLES = j.iconTitles;   // antes de desenhar staff/hall
       if (Number.isFinite(j.members) && j.members > 0) {
         show(j.members);
         if (badge) { badge.hidden = false; badge.title = j.membersSource === 'canal' ? 'Mesmo número do canal de membros do servidor' : 'Contagem do Discord em tempo real'; }
@@ -895,7 +899,7 @@
       if (j.server && changed(seen.srv, j.server)) renderServer(j.server);
       if (j.birthdays && changed(seen.bd, j.birthdays)) renderBirthdays(j.birthdays);
       if (Array.isArray(j.crews) && changed(seen.crew, j.crews)) renderCrews(j.crews);
-      if (Array.isArray(j.trophies) && changed(seen.tro, [j.trophies, j.owner, j.iconRoles])) { TROPHIES = j.trophies; OWNER = j.owner || null; ICONS = j.iconRoles || {}; renderChampions(); renderHall(); renderPast(); }
+      if (Array.isArray(j.trophies) && changed(seen.tro, [j.trophies, j.owner, j.iconRoles])) { TROPHIES = j.trophies; OWNER = j.owner || null; ICONS = j.iconRoles || {}; ICON_TITLES = j.iconTitles || {}; renderChampions(); renderHall(); renderPast(); }
       if (Array.isArray(j.eventRoles) && changed(seen.ev, j.eventRoles)) { EVENT_ROLES = j.eventRoles; renderPast(); }
       if (Array.isArray(j.map) && j.map.length && changed(seen.map, j.map)) setCats(j.map);
       if (Array.isArray(j.planets) && changed(seen.pl, j.planets)) {
