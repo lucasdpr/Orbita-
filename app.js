@@ -289,11 +289,19 @@
     const hit = EVENT_ROLES.find(r => { const k = pkey(r.name); return k && (k.includes(want) || want.includes(k)); });
     return hit ? hit.count : null;
   };
+  // troféus do Discord: cargos com 🏆/👑 (ex.: Campeão Bedwars). Liga ao evento por palavra do título ou pelo campo "trophy" do data.js
+  let TROPHIES = [], OWNER = null, lastHallPeople = {};
+  const trophyFor = e => {
+    const want = [e.trophy, ...String(e.title || '').split(/\s+/)].map(w => pkey(w || '')).filter(w => w.length >= 4);
+    return TROPHIES.find(t => t.members.length && want.some(w => pkey(t.name).includes(w))) || null;
+  };
   let lastPeople = {};
   function renderPast(people = lastPeople) {
     lastPeople = people;
     $('#pastEvents').innerHTML = [...(D.past || [])].sort((x, y) => (x.sort || '9999').localeCompare(y.sort || '9999')).map(e => {
-      const p = personIn(people, e.winner);
+      const tr = trophyFor(e), tw = tr && tr.members[0];
+      const p = tw || personIn(people, e.winner);
+      if (tw) e = { ...e, winner: tr.members.map(m => m.name).join(', ') };
       return `<article class="card glow ev done reveal in"><span class="tag">${esc(e.tag)}</span><div class="ev-ico">${esc(e.emoji)}</div><h3>${esc(e.title)}</h3><p>${esc(e.desc)}</p>${e.winner ? `<div class="winner">${p ? `<img class="win-av" src="${esc(p.avatar)}" alt="" loading="lazy" onerror="this.remove()">` : ''}<span class="trophy">🏆</span><div><small>Vencedor</small><b>${esc((p && p.name) || e.winner)}</b></div></div>` : ''}${(() => { const n = partOf(e); return n ? `<div class="ev-part">🎟️ ${n} participante${n === 1 ? '' : 's'}</div>` : ''; })()}<div class="count">✓ ${esc(e.when || 'Data a confirmar')}</div></article>`;
     }).join('');
   }
@@ -337,9 +345,15 @@
   renderCats();
 
   // ---------- hall da fama ----------
-  function renderHall(people = {}) {
+  function renderChampions() {
+    const box = $('#champions'); if (!box) return;
+    const list = TROPHIES.filter(t => t.members.length);
+    box.innerHTML = list.length ? `<h3 class="champ-title">🏆 Campeões da Órbita</h3><div class="champ-grid">${list.map(t => `<div class="champ"><span class="champ-em">${esc(t.emoji)}</span><div><b>${esc(t.name)}</b><div class="champ-who">${t.members.map(m => `<span>${m.avatar ? `<img src="${esc(m.avatar)}" alt="" loading="lazy" onerror="this.remove()">` : ''}${esc(m.name)}</span>`).join('')}</div></div></div>`).join('')}</div>` : '';
+  }
+  function renderHall(people = lastHallPeople) {
+    lastHallPeople = people;
     $('#hallList').innerHTML = D.hall.map(h => {
-      const p = personIn(people, h.name);
+      const p = (/fundador/i.test(h.role || '') && OWNER) || personIn(people, h.name);
       const face = p ? `<div class="hall-av"><span class="hall-em">${esc(h.emoji)}</span><img src="${esc(p.avatar)}" alt="" loading="lazy" onerror="this.remove()"><span class="hall-badge">${esc(h.emoji)}</span></div>` : `<div class="em">${esc(h.emoji)}</div>`;
       return `<div class="card glow">${face}<h3>${esc((p && p.name) || h.name)}</h3><small>${esc(h.role)}</small>${badges(p)}</div>`;
     }).join('');
@@ -383,7 +397,7 @@
     const sec = $('#tripulacoes'); if (!sec || !list.length) return;
     $('#crewList').innerHTML = list.map(c => {
       const col = /^#[0-9a-f]{6}$/i.test(c.color || '') ? c.color : '#b86bff';
-      return `<article class="crew" style="--c:${col}"><header>${c.icon ? `<img class="crew-ico" src="${esc(c.icon)}" alt="" onerror="this.outerHTML='<span class=&quot;crew-ico e&quot;>🚀</span>'">` : `<span class="crew-ico e">${esc(c.emoji || '🚀')}</span>`}<div><h3>${esc(c.name)}</h3><small>${c.count} tripulante${c.count === 1 ? '' : 's'}</small></div></header>${(() => { const ln = Object.entries(D.crewLeaders || {}).find(([k]) => crewKey(k) === crewKey(c.name)); if (!ln) return ''; const p = personIn(crewPeople, ln[1]) || {}, n = p.name || ln[1]; return `<div class="crew-lead"><span class="avatar xs" style="--h:${(n.length * 53 + 260) % 360}">${esc((Array.from(n.trim())[0] || '?').toUpperCase())}${p.avatar ? `<img src="${esc(p.avatar)}" alt="" loading="lazy" onerror="this.remove()">` : ''}</span><span>👑 Líder: <b>${esc(n)}</b></span></div>`; })()}
+      return `<article class="crew" style="--c:${col}"><header>${c.icon ? `<img class="crew-ico" src="${esc(c.icon)}" alt="" onerror="this.outerHTML='<span class=&quot;crew-ico e&quot;>🚀</span>'">` : `<span class="crew-ico e">${esc(c.emoji || '🚀')}</span>`}<div><h3>${esc(c.name)}</h3><small>${c.count} tripulante${c.count === 1 ? '' : 's'}</small></div></header>${(() => { const ln = c.leader ? [c.name, c.leader.name] : Object.entries(D.crewLeaders || {}).find(([k]) => crewKey(k) === crewKey(c.name)); if (!ln) return ''; const p = c.leader || personIn(crewPeople, ln[1]) || {}, n = p.name || ln[1]; return `<div class="crew-lead"><span class="avatar xs" style="--h:${(n.length * 53 + 260) % 360}">${esc((Array.from(n.trim())[0] || '?').toUpperCase())}${p.avatar ? `<img src="${esc(p.avatar)}" alt="" loading="lazy" onerror="this.remove()">` : ''}</span><span>👑 Líder: <b>${esc(n)}</b></span></div>`; })()}
         <div class="crew-people">${c.members.map(m => { const n = String(m.name || '?'); return `<span class="avatar xs" title="${esc(n)}" style="--h:${(n.length * 53 + 260) % 360}">${esc((Array.from(n.trim())[0] || '?').toUpperCase())}${m.avatar ? `<img src="${esc(m.avatar)}" alt="" loading="lazy" onerror="this.remove()">` : ''}</span>`; }).join('')}${c.count > c.members.length ? `<span class="crew-more">+${c.count - c.members.length}</span>` : ''}</div></article>`;
     }).join('');
     $('#crewCta').textContent = D.crewCta || '';
@@ -865,7 +879,7 @@
     const NAMES = [...new Set([...(D.hall || []).map(h => h.name), ...(D.past || []).map(e => e.winner), ...Object.values(D.crewLeaders || {})].filter(Boolean).map(n => idOf(n) || n))];
     const API_URL = '/api/discord' + (NAMES.length ? '?names=' + encodeURIComponent(NAMES.join(',')) : '');
     const changed = (k, v) => { const s = JSON.stringify(v); if (s === k.v) return false; k.v = s; return true; };
-    const seen = { people: {}, srv: {}, map: {}, pl: {}, sup: {}, ev: {}, bd: {}, crew: {} };
+    const seen = { people: {}, srv: {}, map: {}, pl: {}, sup: {}, ev: {}, bd: {}, crew: {}, tro: {} };
     function apply(j) {
       if (Number.isFinite(j.members) && j.members > 0) {
         show(j.members);
@@ -881,6 +895,7 @@
       if (j.server && changed(seen.srv, j.server)) renderServer(j.server);
       if (j.birthdays && changed(seen.bd, j.birthdays)) renderBirthdays(j.birthdays);
       if (Array.isArray(j.crews) && changed(seen.crew, j.crews)) renderCrews(j.crews);
+      if (Array.isArray(j.trophies) && changed(seen.tro, [j.trophies, j.owner])) { TROPHIES = j.trophies; OWNER = j.owner || null; renderChampions(); renderHall(); renderPast(); }
       if (Array.isArray(j.eventRoles) && changed(seen.ev, j.eventRoles)) { EVENT_ROLES = j.eventRoles; renderPast(); }
       if (Array.isArray(j.map) && j.map.length && changed(seen.map, j.map)) setCats(j.map);
       if (Array.isArray(j.planets) && changed(seen.pl, j.planets)) {
