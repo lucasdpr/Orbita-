@@ -120,6 +120,8 @@ function staffFrom(members, roles, chosen = staffRoles(roles)) {
 
 // acha a pessoa pelo nome que aparece no site (apelido, nome global ou usuário); exato > começa com > contém
 function findPerson(members, q) {
+  // pelo ID da conta do Discord (não quebra quando a pessoa troca de nome)
+  if (/^\d{15,21}$/.test(String(q))) { const m = members.find(x => x.user.id === String(q)); return m ? { name: displayName(m), avatar: avatarOf(m, GUILD_ID), level: levelOf(m), joined: m.joined_at || null } : null; }
   const nq = norm(q); if (!nq) return null;
   let best = null, score = 0;
   for (const m of members) {

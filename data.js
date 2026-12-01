@@ -13,6 +13,10 @@ window.ORBITA = {
   // Líder de cada tripulação (nome da tripulação -> nome no Discord). Aparece com coroa no site.
   // Tripulações escondidas do site (o cargo continua no Discord). Para voltar a mostrar, tire o nome daqui.
   crewHidden: ["Saturn"],
+  // ID da conta do Discord de quem aparece no site pelo nome (Hall da Fama, vencedores, líderes).
+  // Com o ID, a foto continua aparecendo mesmo se a pessoa trocar de nome no Discord.
+  // (Discord: Configurações > Avançado > Modo desenvolvedor; depois clique com o direito na pessoa > Copiar ID)
+  ids: { "Fim de festa": "772480228835852288" },
   crewLeaders: { "Os Acafeinados": "elcafezin", "404 Galaxy": "fim de festa" },
   crewCta: "💎 Quer criar a sua tripulação? Vire VIP e fale com a staff!",
   members: 1300,
