@@ -11,6 +11,8 @@ window.ORBITA = {
   boostGoal: 33,
   // Texto do convite na seção "Tripulações" (os grupos vêm sozinhos do Discord: cargos com 【TRP】).
   // Líder de cada tripulação (nome da tripulação -> nome no Discord). Aparece com coroa no site.
+  // Tripulações escondidas do site (o cargo continua no Discord). Para voltar a mostrar, tire o nome daqui.
+  crewHidden: ["Saturn"],
   crewLeaders: { "Os Acafeinados": "elcafezin", "404 Galaxy": "fim de festa" },
   crewCta: "💎 Quer criar a sua tripulação? Vire VIP e fale com a staff!",
   members: 1300,
