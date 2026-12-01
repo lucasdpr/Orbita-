@@ -290,7 +290,7 @@
     return hit ? hit.count : null;
   };
   // troféus do Discord: cargos com 🏆/👑 (ex.: Campeão Bedwars). Liga ao evento por palavra do título ou pelo campo "trophy" do data.js
-  let TROPHIES = [], OWNER = null, lastHallPeople = {};
+  let TROPHIES = [], OWNER = null, ICONS = {}, lastHallPeople = {};
   const trophyFor = e => {
     const want = [e.trophy, ...String(e.title || '').split(/\s+/)].map(w => pkey(w || '')).filter(w => w.length >= 4);
     return TROPHIES.find(t => t.members.length && want.some(w => pkey(t.name).includes(w))) || null;
@@ -353,7 +353,7 @@
   function renderHall(people = lastHallPeople) {
     lastHallPeople = people;
     $('#hallList').innerHTML = D.hall.map(h => {
-      const p = (/fundador/i.test(h.role || '') && OWNER) || personIn(people, h.name);
+      const p = (h.iconRole && (ICONS[h.iconRole] || [])[0]) || (/fundador/i.test(h.role || '') && OWNER) || personIn(people, h.name);
       const face = p ? `<div class="hall-av"><span class="hall-em">${esc(h.emoji)}</span><img src="${esc(p.avatar)}" alt="" loading="lazy" onerror="this.remove()"><span class="hall-badge">${esc(h.emoji)}</span></div>` : `<div class="em">${esc(h.emoji)}</div>`;
       return `<div class="card glow">${face}<h3>${esc((p && p.name) || h.name)}</h3><small>${esc(h.role)}</small>${badges(p)}</div>`;
     }).join('');
@@ -895,7 +895,7 @@
       if (j.server && changed(seen.srv, j.server)) renderServer(j.server);
       if (j.birthdays && changed(seen.bd, j.birthdays)) renderBirthdays(j.birthdays);
       if (Array.isArray(j.crews) && changed(seen.crew, j.crews)) renderCrews(j.crews);
-      if (Array.isArray(j.trophies) && changed(seen.tro, [j.trophies, j.owner])) { TROPHIES = j.trophies; OWNER = j.owner || null; renderChampions(); renderHall(); renderPast(); }
+      if (Array.isArray(j.trophies) && changed(seen.tro, [j.trophies, j.owner, j.iconRoles])) { TROPHIES = j.trophies; OWNER = j.owner || null; ICONS = j.iconRoles || {}; renderChampions(); renderHall(); renderPast(); }
       if (Array.isArray(j.eventRoles) && changed(seen.ev, j.eventRoles)) { EVENT_ROLES = j.eventRoles; renderPast(); }
       if (Array.isArray(j.map) && j.map.length && changed(seen.map, j.map)) setCats(j.map);
       if (Array.isArray(j.planets) && changed(seen.pl, j.planets)) {

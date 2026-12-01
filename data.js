@@ -66,9 +66,10 @@ window.ORBITA = {
   staff: ["Elcafezin", "Viktor", "Stan", "Dogigma"],
 
   // Hall da Fama (exemplo — troque pelos reais)
+  // Hall da Fama: "iconRole" liga o card a um cargo só de ícone do Discord (ex.: 【💻】). Quem tiver o cargo aparece aqui.
   hall: [
     { name: "Soninho", role: "Fundador", emoji: "👽" },
     { name: "Henri", role: "GOAT", emoji: "🐐" },
-    { name: "Fim de festa", role: "Desenvolvedor", emoji: "💻" }
+    { name: "Fim de festa", role: "Desenvolvedor", emoji: "💻", iconRole: "💻" }
   ]
 };
