@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Painel da Staff | Órbita</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0a0614">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script>document.documentElement.classList.add('entered')</script>
+</head>
+<body class="page">
+<header class="nav" id="nav">
+  <a href="/" class="brand">Órbita</a>
+  <nav id="menu">
+    <a href="/">← Site</a>
+    <a href="/membro">Área do Membro</a>
+    <a href="#termometro">Termômetro</a>
+    <a href="#evento">Criar evento</a>
+    <a href="#votacao">Votações</a>
+    <a href="/bingo#staff">🎱 Bingo</a>
+  </nav>
+</header>
+
+<main class="page-main">
+  <section class="sec" id="gate">
+    <p class="kicker">Painel da Staff</p>
+    <h2>🛸 <span class="grad">Staff</span> da Órbita</h2>
+    <div id="gateBox" class="card c-login"><p>Carregando…</p></div>
+  </section>
+
+  <div id="panel" hidden>
+    <section class="sec" id="termometro">
+      <p class="kicker">Como está o servidor</p>
+      <h2>📊 <span class="grad">Termômetro</span></h2>
+      <div class="st-kpis" id="kpis"></div>
+      <div class="st-grid">
+        <div class="card st-box"><h3>😴 Sumiram (perderam a sequência)</h3><ul id="sumiram" class="st-list"></ul></div>
+        <div class="card st-box"><h3>🎟️ Eventos: confirmaram × foram</h3><ul id="evStats" class="st-list"></ul></div>
+        <div class="card st-box"><h3>🗳️ Últimas votações</h3><ul id="voteStats" class="st-list"></ul></div>
+      </div>
+    </section>
+
+    <section class="sec" id="evento">
+      <p class="kicker">Vai direto para o Discord</p>
+      <h2>📅 Criar <span class="grad">evento</span></h2>
+      <p class="sub">O evento é criado no Discord (com "Tenho interesse") e aparece no site com contagem regressiva.</p>
+      <form class="card c-form col st-form" id="evForm">
+        <input id="evName" maxlength="100" placeholder="Nome do evento (ex.: Bingo da Órbita)" required>
+        <textarea id="evDesc" rows="3" maxlength="1000" placeholder="Descrição (opcional)"></textarea>
+        <div class="st-row"><label>Começa<input type="datetime-local" id="evStart" required></label><label>Termina (opcional)<input type="datetime-local" id="evEnd"></label></div>
+        <label>Onde<select id="evWhere"><option value="">Fora do Discord (ex.: Minecraft, site)</option></select></label>
+        <input id="evLoc" maxlength="100" placeholder="Local, se for fora do Discord (ex.: servidor de Minecraft)">
+        <button class="btn">📅 Criar evento no Discord</button>
+        <small id="evMsg">Horário de Brasília.</small>
+      </form>
+    </section>
+
+    <section class="sec" id="votacao">
+      <p class="kicker">A galera decide</p>
+      <h2>🗳️ <span class="grad">Votações</span></h2>
+      <form class="card c-form col st-form" id="pollForm"><input id="pollTitle" maxlength="120" placeholder="Pergunta (ex.: Miss Órbita 2026)" required><textarea id="pollOpts" rows="4" placeholder="Uma opção por linha (2 a 10)" required></textarea><button class="btn">Criar votação</button><small id="pollMsg"></small></form>
+      <div class="c-polls" id="pollList" style="margin-top:18px"></div>
+    </section>
+  </div>
+</main>
+
+<script src="staff.js"></script>
+</body>
+</html>

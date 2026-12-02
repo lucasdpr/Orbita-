@@ -665,3 +665,22 @@ img.lite-sun{position:absolute;inset:-100%;width:300%;height:300%;max-width:none
 
 .icon-row{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:8px}
 .icon-chip{font-size:.75rem;padding:3px 9px;border-radius:999px;background:rgba(184,107,255,.14);border:1px solid rgba(184,107,255,.35);white-space:nowrap}
+
+/* ---------- páginas Área do Membro / Painel da Staff ---------- */
+body.page{min-height:100vh;background:radial-gradient(1200px 700px at 10% -10%,#3a1670 0%,transparent 60%),radial-gradient(900px 600px at 110% 0%,#123a5a 0%,transparent 55%),#07050f}
+.page-main{padding-top:90px}
+.page .nav #menu{flex-wrap:wrap}
+@media (max-width:900px){.page .nav{flex-wrap:wrap;height:auto;padding:10px 14px}.page .nav #menu{display:flex;position:static;width:100%;overflow-x:auto;flex-wrap:nowrap;background:none;padding:6px 0 0;gap:4px}.page .nav #menu a{flex:none}}
+.cta-member{display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap;padding:28px 32px;background:linear-gradient(135deg,rgba(255,122,224,.14),rgba(107,214,255,.08)),var(--surface)}
+.cta-member h2{margin:6px 0 8px}
+.st-kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px;margin-bottom:16px}
+.st-kpi{padding:18px;display:flex;flex-direction:column;gap:4px}
+.st-kpi span{font-size:1.5rem}.st-kpi b{font:700 2rem 'Space Grotesk',sans-serif}.st-kpi small{color:var(--muted)}
+.st-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.st-box{padding:18px}.st-box h3{margin:0 0 10px;font-size:1.05rem}
+.st-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.st-list li{display:flex;flex-direction:column;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.04)}
+.st-list li span{color:var(--muted);font-size:.85rem}.st-list .muted{color:var(--muted)}
+.st-form{padding:20px;max-width:720px}
+.st-row{display:flex;gap:10px;flex-wrap:wrap}.st-row label,.st-form label{display:flex;flex-direction:column;gap:6px;color:var(--muted);font-size:.85rem;flex:1;min-width:200px}
+@media (max-width:900px){.page .nav #menu{flex-direction:row;align-items:center;border:0;box-shadow:none;backdrop-filter:none;border-radius:0;scrollbar-width:none}.page .nav #menu::-webkit-scrollbar{display:none}.page .nav #menu a{padding:6px 10px;font-size:.88rem}.page .nav #menu .btn{margin:0 0 0 4px}.page .nav-me span{display:none}}

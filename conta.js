@@ -6,7 +6,8 @@
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const MONTHS = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
   const back = () => encodeURIComponent(location.pathname + (location.hash || ''));
-  const loginUrl = h => `/api/auth?step=login&back=${encodeURIComponent('/' + (h || ''))}`;
+  // volta para a página indicada (padrão: a Área do Membro)
+  const loginUrl = (to = '/membro') => `/api/auth?step=login&back=${encodeURIComponent(to)}`;
   const api = (a, body, extra = '') => fetch(`/api/site?a=${a}${extra}`, body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {}).then(r => r.json()).catch(() => ({ ok: false, error: 'sem conexão' }));
   const initial = n => (Array.from(String(n || '?').trim())[0] || '?').toUpperCase();
   const av = (p, cls = '') => `<span class="c-av ${cls}">${esc(initial(p.name))}${p.avatar ? `<img src="${esc(p.avatar)}" alt="" loading="lazy" onerror="this.remove()">` : ''}</span>`;
@@ -17,15 +18,15 @@
     const menu = $('#menu'); if (!menu) return;
     let box = $('#navMe'); if (!box) { box = document.createElement('span'); box.id = 'navMe'; menu.insertBefore(box, menu.querySelector('[data-invite]')); }
     box.innerHTML = ME && ME.member
-      ? `<a class="nav-me" href="#perfil" title="Minha Órbita">${av(ME, 'sm')}<span>${esc(ME.name)}</span></a>`
-      : `<a class="btn small discord" href="${loginUrl('#perfil')}" title="Entrar com Discord">Login</a>`;
+      ? `<a class="nav-me" href="/membro" title="Área do Membro">${av(ME, 'sm')}<span>${esc(ME.name)}</span></a>`
+      : `<a class="btn small discord" href="${loginUrl()}" title="Entrar com Discord">Login</a>`;
   }
 
   // ---------- Minha Órbita ----------
   function renderProfile() {
     const sec = $('#perfil'); if (!sec) return;
     const box = $('#perfilBox');
-    if (!ME) { box.innerHTML = `<div class="card c-login"><p>Entre com sua conta do Discord para ver seu perfil na Órbita, cadastrar seu aniversário, votar nas enquetes e confirmar presença nos eventos.</p><a class="btn discord" href="${loginUrl('#perfil')}">Entrar com Discord</a><small>O site só vê seu nome e sua foto.</small></div>`; return; }
+    if (!ME) { box.innerHTML = `<div class="card c-login"><p>Entre com sua conta do Discord para ver seu perfil na Órbita, cadastrar seu aniversário, votar nas enquetes e confirmar presença nos eventos.</p><a class="btn discord" href="${loginUrl(location.pathname)}">Entrar com Discord</a><small>O site só vê seu nome e sua foto.</small></div>`; return; }
     if (!ME.member) { box.innerHTML = `<div class="card c-login"><p>Oi, <b>${esc(ME.name)}</b>! Você ainda não está no servidor da Órbita.</p><a class="btn" data-invite href="https://discord.gg/aD2ArYSsm4" target="_blank" rel="noopener">Entrar no servidor</a> <a class="c-out" href="/api/auth?step=logout&back=${back()}">Sair</a></div>`; return; }
     const p = PROFILE || {}, days = p.joined ? Math.max(0, Math.floor((Date.now() - new Date(p.joined)) / 864e5)) : null;
     const b = p.bday;
@@ -53,7 +54,7 @@
       <p>${g.today ? `✅ Check-in de hoje feito! Sequência: <b>${g.streak} dia${g.streak === 1 ? '' : 's'}</b>. Volte amanhã.` : g.streak ? `Sequência: <b>${g.streak} dia${g.streak === 1 ? '' : 's'}</b>. Faça o check-in de hoje para não perder!` : 'Faça check-in todo dia: com 7 dias seguidos, seu foguete decola! 🔥'}</p>
       ${g.today ? '' : '<button class="btn" id="ckBtn">⛽ Fazer check-in de hoje</button>'}
       <small>Recorde: ${g.best} dia${g.best === 1 ? '' : 's'} seguidos · ${g.eventos} evento${g.eventos === 1 ? '' : 's'} com presença confirmada</small>
-      ${g.linked ? '<small class="c-linked">🔗 Seus números aparecem no Discord (cargos vinculados)</small>' : '<a class="c-link" href="/api/auth?step=login&linked=1&back=%2F%23perfil">🔗 Mostrar meus foguetes no Discord (cargos vinculados)</a>'}</div>`;
+      ${g.linked ? '<small class="c-linked">🔗 Seus números aparecem no Discord (cargos vinculados)</small>' : '<a class="c-link" href="/api/auth?step=login&linked=1&back=%2Fmembro">🔗 Mostrar meus foguetes no Discord (cargos vinculados)</a>'}</div>`;
   }
   function launch() {
     const el = document.createElement('div'); el.className = 'c-launch'; el.innerHTML = '<span>🚀</span><b>FOGUETE LANÇADO!</b><small>7 dias seguidos de check-in. Você subiu no ranking!</small>';
@@ -86,12 +87,12 @@
       ${p.options.map((o, i) => { const pct = p.total ? Math.round(p.votes[i] / p.total * 100) : 0; return `<button class="c-opt${p.mine === i ? ' mine' : ''}" data-o="${i}" ${p.open ? '' : 'disabled'}><i style="width:${pct}%"></i><span>${p.mine === i ? '✔ ' : ''}${esc(o)}</span><b>${pct}%</b></button>`; }).join('')}
       ${PROFILE && PROFILE.staff && p.open ? `<button class="c-close" data-close="${p.id}">Encerrar votação</button>` : ''}</article>`).join('')
       : '<div class="events-empty"><span class="ico">🗳️</span><div><b>Nenhuma votação no momento.</b>Quando a staff abrir uma, ela aparece aqui.</div></div>';
-    $('#pollNew').hidden = !(PROFILE && PROFILE.staff);
+    if ($('#pollNew')) $('#pollNew').hidden = !(PROFILE && PROFILE.staff);
   }
   document.addEventListener('click', async e => {
     const opt = e.target.closest('.c-opt'); const close = e.target.closest('[data-close]');
     if (opt) {
-      if (!ME) { location.href = loginUrl('#votacoes'); return; }
+      if (!ME) { location.href = loginUrl(location.pathname); return; }
       opt.disabled = true;
       const j = await api('vote', { id: +opt.closest('.c-poll').dataset.id, option: +opt.dataset.o });
       if (!j.ok) alert(j.error || 'Não deu certo.');
@@ -107,7 +108,7 @@
     }
     const go = e.target.closest('.ev-go');
     if (go) {
-      if (!ME) { location.href = loginUrl('#eventos'); return; }
+      if (!ME) { location.href = loginUrl(location.pathname); return; }
       go.disabled = true;
       const j = await api('rsvp', { key: go.dataset.key, on: go.dataset.on === '1' });
       if (!j.ok) alert(j.error || 'Não deu certo.');
