@@ -21,6 +21,7 @@ const dc = async (path, method = 'GET', body) => {
   return r.status === 204 ? null : r.json();
 };
 const DB = require('./_db');
+const PUSH = require('./_push');
 const sql = DB.sql;
 let G = { id: process.env.DISCORD_GUILD_ID || '', at: 0, chans: null, roles: null };
 async function guild() {
@@ -112,6 +113,7 @@ module.exports = async (req, res) => {
       const title = clean(body.title, 120), options = (Array.isArray(body.options) ? body.options : []).map(o => clean(o, 60)).filter(Boolean).slice(0, 10);
       if (!title || options.length < 2) return res.status(400).json({ ok: false, error: 'precisa de título e pelo menos 2 opções' });
       const [p] = await sql('insert into polls (title, options, created_by) values ($1, $2::jsonb, $3) returning id::int as id', [title, JSON.stringify(options), me.id]);
+      await PUSH.sendTo(await PUSH.all(), { title: '🗳️ Enquete nova na Órbita!', body: title, url: '/membro#votacoes' }).catch(() => {});
       return res.status(200).json({ ok: true, id: +p.id });
     }
 
@@ -197,6 +199,24 @@ module.exports = async (req, res) => {
       return res.status(200).json({ ok: true, present: present.map(r => r.name), absent: absent.map(r => r.name) });
     }
 
+    // ---------- notificações no celular (Web Push) ----------
+    if (a === 'push_key') return res.status(200).json({ ok: true, key: process.env.VAPID_PUBLIC_KEY || null });
+    if (a === 'push_sub' && req.method === 'POST') {
+      if (!need()) return;
+      const sub = (await readBody(req)).sub || {};
+      const ep = String(sub.endpoint || ''), k = sub.keys || {};
+      if (!/^https:\/\//.test(ep) || ep.length > 1000 || !k.p256dh || !k.auth) return res.status(400).json({ ok: false, error: 'inscrição inválida' });
+      await sql(`insert into push_subs (endpoint, user_id, p256dh, auth) values ($1, $2, $3, $4)
+        on conflict (endpoint) do update set user_id = excluded.user_id, p256dh = excluded.p256dh, auth = excluded.auth`, [ep, me.id, String(k.p256dh).slice(0, 200), String(k.auth).slice(0, 100)]);
+      await PUSH.sendTo([{ endpoint: ep, p256dh: k.p256dh, auth: k.auth }], { title: '🔔 Notificações ativadas!', body: 'Você vai saber das enquetes e eventos novos, e quando seu foguete estiver esperando. 🚀', url: '/membro' });
+      return res.status(200).json({ ok: true });
+    }
+    if (a === 'push_unsub' && req.method === 'POST') {
+      if (!need()) return;
+      await sql('delete from push_subs where endpoint = $1 and user_id = $2', [String((await readBody(req)).endpoint || ''), me.id]);
+      return res.status(200).json({ ok: true });
+    }
+
     // ---------- lembrete diário do check-in (DM do bot, só para quem ativar) ----------
     if (a === 'remind' && req.method === 'POST') {
       if (!need()) return;
@@ -275,6 +295,9 @@ module.exports = async (req, res) => {
           : { name, description: desc, scheduled_start_time: start.toISOString(), scheduled_end_time: (end && !isNaN(end) ? end : new Date(+start + 2 * 3600e3)).toISOString(), privacy_level: 2, entity_type: 3, entity_metadata: { location: clean(b.location, 100) || 'Órbita' } };
         try {
           const ev = await dc(`/guilds/${g.id}/scheduled-events`, 'POST', body);
+          await sql('insert into notified_events (event_id) values ($1) on conflict do nothing', [ev.id]).catch(() => {});
+          const when = new Intl.DateTimeFormat('pt-BR', { weekday: 'short', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'America/Sao_Paulo' }).format(start);
+          await PUSH.sendTo(await PUSH.all(), { title: '🎉 Evento novo: ' + name, body: when + ' · confirme presença no site!', url: '/membro#eventos' }).catch(() => {});
           return res.status(200).json({ ok: true, url: `https://discord.com/events/${g.id}/${ev.id}` });
         } catch (e) { return res.status(200).json({ ok: false, error: e.status === 403 ? 'o bot não tem permissão para criar eventos' : 'o Discord recusou o evento (confira data e call)' }); }
       }

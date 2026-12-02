@@ -3,7 +3,7 @@
 //   o cache só é usado quando não há conexão.
 // - Imagens e fontes: do cache primeiro (carregam rápido), atualizando por trás.
 // - /api e outros sites: nunca passam pelo cache.
-const VERSION = 'orbita-v2';   // mude ao trocar ícone/imagens: o app apaga o cache antigo
+const VERSION = 'orbita-v3';   // mude ao trocar ícone/imagens: o app apaga o cache antigo
 const OFFLINE = ['/', '/membro', '/style.css', '/data.js', '/assets/icon-192.png?v=2'];
 
 self.addEventListener('install', e => {
@@ -29,4 +29,18 @@ self.addEventListener('fetch', e => {
     if (r.ok) { const copy = r.clone(); caches.open(VERSION).then(c => c.put(req, copy)); }
     return r;
   }).catch(async () => (await caches.match(req)) || (req.mode === 'navigate' ? (await caches.match('/membro')) || caches.match('/') : Response.error())));
+});
+
+// ---------- notificações (Web Push) ----------
+self.addEventListener('push', e => {
+  let d = {}; try { d = e.data ? e.data.json() : {}; } catch (x) { d = { title: 'Órbita', body: e.data && e.data.text() }; }
+  e.waitUntil(self.registration.showNotification(d.title || 'Órbita', { body: d.body || '', icon: '/assets/icon-192.png?v=2', badge: '/assets/icon-192.png?v=2', data: { url: d.url || '/membro' }, tag: d.tag || undefined }));
+});
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  const url = (e.notification.data && e.notification.data.url) || '/membro';
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(list => {
+    for (const c of list) if ('focus' in c) { c.navigate(url).catch(() => {}); return c.focus(); }
+    return self.clients.openWindow(url);
+  }));
 });

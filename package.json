@@ -1,0 +1,8 @@
+{
+  "name": "orbita-site",
+  "private": true,
+  "description": "Site da Órbita. Dependência só das funções do Vercel (notificações Web Push).",
+  "dependencies": {
+    "web-push": "3.6.7"
+  }
+}
