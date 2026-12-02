@@ -18,14 +18,18 @@
   fetch('/api/site?a=me').then(r => r.json()).then(j => {
     const u = j.user, p = j.profile || {};
     if (p.staff) $('#staffLink').hidden = false;
-    if (!u) { $('#ahHello').textContent = 'Bem-vinde à'; $('#ahName').textContent = 'Órbita 🪐'; $('#ahChips').innerHTML = '<span>Entre com o Discord para começar</span>'; return; }
+    if (!u) { $('#ahHello').textContent = 'Bem-vinde à'; $('#ahName').textContent = 'Órbita'; $('#ahMeta').textContent = 'Entre com o Discord para começar'; $('#ahAv').textContent = 'Ó'; return; }
     const h = +new Intl.DateTimeFormat('en-US', { hour: 'numeric', hour12: false, timeZone: 'America/Sao_Paulo' }).format(new Date());
     $('#ahHello').textContent = h < 12 ? 'Bom dia,' : h < 18 ? 'Boa tarde,' : 'Boa noite,';
     $('#ahName').textContent = u.name;
     const first = (Array.from(String(u.name || '?').trim())[0] || '?').toUpperCase();
     $('#ahAv').innerHTML = esc(first) + (u.avatar ? `<img src="${esc(u.avatar)}" alt="" onerror="this.remove()">` : '');
     const g = p.game || {}, days = p.joined ? Math.max(0, Math.floor((Date.now() - new Date(p.joined)) / 864e5)) : null;
-    $('#ahChips').innerHTML = [p.level ? `⭐ Nv. ${p.level.n}` : '', g.streak ? `🔥 ${g.streak} dia${g.streak === 1 ? '' : 's'}` : '', g.rockets ? `🚀 ${g.rockets}` : '', days !== null ? `🛰️ ${days} dias` : ''].filter(Boolean).map(t => `<span>${esc(t)}</span>`).join('');
+    $('#ahMeta').textContent = [p.level ? `Nível ${p.level.n} · ${p.level.name}` : '', days !== null ? `${days} dias na Órbita` : '', p.staff ? 'Staff' : ''].filter(Boolean).join('  ·  ');
+    const s = +g.streak || 0, fill = g.today ? (s % 7 || 7) : s % 7;
+    $('#stStreak').textContent = s; $('#stRing').setAttribute('stroke-dasharray', fill + ' 7');
+    $('#stHint').textContent = g.today ? 'Check-in de hoje feito' : s ? 'Não perca a sequência hoje' : 'Comece sua sequência hoje';
+    $('#stRockets').textContent = +g.rockets || 0; $('#stBest').textContent = +g.best || 0;
   }).catch(() => {});
 
   // ---------- instalar o app ----------
