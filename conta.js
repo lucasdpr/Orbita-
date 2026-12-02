@@ -108,24 +108,44 @@
     btn.dataset.on = sub ? '1' : '';
     if (Notification.permission === 'denied') { msg.textContent = 'As notificações estão bloqueadas nas configurações do navegador/celular.'; }
   }
+  // liga as notificações (usado pelo botão do perfil e pela janelinha que aparece ao entrar)
+  async function subscribePush() {
+    if (await Notification.requestPermission() !== 'granted') return 'Você não permitiu as notificações.';
+    const reg = await navigator.serviceWorker.ready;
+    const k = await api('push_key'); if (!k.key) throw new Error('sem chave');
+    const sub = (await reg.pushManager.getSubscription()) || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64(k.key) });
+    const r = await api('push_sub', { sub: sub.toJSON() });
+    return r.ok ? '✅ Pronto! Você vai receber as novidades da Órbita.' : '❌ ' + (r.error || 'Não deu certo.');
+  }
   document.addEventListener('click', async e => {
     const btn = e.target.closest('#pushBtn'); if (!btn) return;
     btn.disabled = true; const msg = $('#pushMsg');
     try {
-      const reg = await navigator.serviceWorker.ready; let sub = await reg.pushManager.getSubscription();
+      const reg = await navigator.serviceWorker.ready; const sub = await reg.pushManager.getSubscription();
       if (btn.dataset.on) { if (sub) { await api('push_unsub', { endpoint: sub.endpoint }); await sub.unsubscribe(); } msg.textContent = 'Notificações desativadas.'; }
-      else {
-        if (await Notification.requestPermission() !== 'granted') { msg.textContent = 'Você não permitiu as notificações.'; }
-        else {
-          const k = await api('push_key'); if (!k.key) throw new Error('sem chave');
-          sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64(k.key) });
-          const r = await api('push_sub', { sub: sub.toJSON() });
-          msg.textContent = r.ok ? '✅ Pronto! Você vai receber as novidades da Órbita.' : '❌ ' + (r.error || 'Não deu certo.');
-        }
-      }
+      else msg.textContent = await subscribePush();
     } catch (err) { msg.textContent = '❌ Não deu para ativar as notificações neste aparelho.'; }
     btn.disabled = false; pushState();
   });
+  // janelinha ao entrar: só para quem está logado, nunca respondeu ao pedido e não fechou nos últimos 3 dias
+  async function pushAsk() {
+    try {
+      if (!pushOK() || Notification.permission !== 'default') return;
+      if (Date.now() - (+localStorage.getItem('orbita-push-x') || 0) < 3 * 864e5) return;
+      const reg = await navigator.serviceWorker.ready; if (await reg.pushManager.getSubscription()) return;
+    } catch (e) { return; }
+    const box = document.createElement('div'); box.className = 'push-ask'; box.setAttribute('role', 'dialog');
+    box.innerHTML = '<div class="pa-card"><img src="/assets/icon-192.png?v=3" alt=""><div><b>Ativar notificações?</b><p>Avisamos quando tiver <b>votação nova</b>, <b>evento novo</b> e para <b>acender seu foguete</b> 🚀. Nada de spam.</p><div class="pa-row"><button class="btn small" data-pa="yes">🔔 Ativar</button><button class="pa-no" data-pa="no">Agora não</button></div><small class="pa-msg"></small></div></div>';
+    document.body.appendChild(box);
+    box.addEventListener('click', async e => {
+      const a = e.target.closest('[data-pa]'); if (!a) return;
+      if (a.dataset.pa === 'no') { try { localStorage.setItem('orbita-push-x', String(Date.now())); } catch (x) { } box.remove(); return; }
+      a.disabled = true; let m;
+      try { m = await subscribePush(); } catch (x) { m = '❌ Não deu para ativar neste aparelho.'; }
+      box.querySelector('.pa-msg').textContent = m; pushState();
+      setTimeout(() => box.remove(), 1800);
+    });
+  }
 
   // ---------- ranking de foguetes ----------
   async function renderRank() {
@@ -203,7 +223,7 @@
   if (evBox) new MutationObserver(() => { if (rsvpCache) fillRsvp(rsvpCache); clearTimeout(rsvpTimer); rsvpTimer = setTimeout(loadRsvp, 200); }).observe(evBox, { childList: true });
 
   // ---------- aviso de ícone novo (iPhone não atualiza o ícone de app salvo na tela inicial) ----------
-  const ICON_V = 2;   // aumente junto com o ?v= dos ícones quando trocar o ícone
+  const ICON_V = 3;   // aumente junto com o ?v= dos ícones quando trocar o ícone
   (function iconNotice() {
     const standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
     const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -222,6 +242,6 @@
     if (/[?&]login=erro/.test(location.search)) setTimeout(() => alert('O login com o Discord não deu certo. Tente de novo.'), 300);
     const j = await api('me');
     ME = j.user || null; PROFILE = j.profile || null;
-    renderNav(); renderProfile(); renderPolls(); setupPollForm(); loadRsvp(); renderRank(); pushState();
+    renderNav(); renderProfile(); renderPolls(); setupPollForm(); loadRsvp(); renderRank(); pushState(); if (ME) setTimeout(pushAsk, 2500);
   })();
 })();
