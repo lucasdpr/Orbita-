@@ -99,6 +99,13 @@ select{font:500 1rem 'Space Grotesk',sans-serif;color:var(--text);background:#0d
 @keyframes wiggle{50%{transform:rotate(-4deg) scale(1.06)}}
 @media (prefers-reduced-motion:reduce){.winner,.winner .bubble{animation:none}}
 </style>
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Órbita">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="/assets/icon-180.png">
+<script>if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 </head>
 <body>
 <div class="wrap">
