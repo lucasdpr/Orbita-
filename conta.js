@@ -168,6 +168,21 @@
   const evBox = $('#events');
   if (evBox) new MutationObserver(() => { if (rsvpCache) fillRsvp(rsvpCache); clearTimeout(rsvpTimer); rsvpTimer = setTimeout(loadRsvp, 200); }).observe(evBox, { childList: true });
 
+  // ---------- aviso de ícone novo (iPhone não atualiza o ícone de app salvo na tela inicial) ----------
+  const ICON_V = 2;   // aumente junto com o ?v= dos ícones quando trocar o ícone
+  (function iconNotice() {
+    const standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+    const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    let seen = 0; try { seen = +localStorage.getItem('orbita-icon-v') || 0; } catch (e) { }
+    const save = () => { try { localStorage.setItem('orbita-icon-v', String(ICON_V)); } catch (e) { } };
+    if (!standalone || !ios) { save(); return; }   // só faz sentido no app instalado no iPhone
+    if (seen >= ICON_V) return;
+    const el = document.createElement('div'); el.className = 'icon-notice';
+    el.innerHTML = `<img src="/assets/icon-180.png?v=${ICON_V}" alt=""><div><b>🐄 O app da Órbita tem ícone novo!</b><p>No iPhone o ícone não troca sozinho. Para ver o novo: segure o ícone da Órbita na tela inicial → <b>Remover app</b>. Depois abra o site no Safari → <b>Compartilhar</b> → <b>Adicionar à Tela de Início</b>.</p><button class="btn small">Entendi</button></div>`;
+    el.querySelector('button').onclick = () => { save(); el.remove(); };
+    document.body.appendChild(el);
+  })();
+
   // ---------- início ----------
   (async () => {
     if (/[?&]login=erro/.test(location.search)) setTimeout(() => alert('O login com o Discord não deu certo. Tente de novo.'), 300);
