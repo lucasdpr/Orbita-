@@ -1216,3 +1216,5 @@ body.app3:not(.app2) .brand{color:#22e6ff!important;text-shadow:0 0 12px rgba(34
 .staff-switch b{display:block;font:600 1rem 'Geist',sans-serif}
 .staff-switch small{color:#9fb8d6;font-size:.82rem}
 .staff-switch .ss-go{margin-left:auto;width:34px;height:34px;display:grid;place-items:center;border-radius:50%;background:rgba(255,255,255,.08)}
+/* celular: atalhos em 3×2 (todos visíveis, inclusive "Site") em vez de rolar para o lado */
+@media (max-width:900px){body.app2 .actions{grid-template-columns:repeat(3,1fr);overflow:visible;margin-left:0;margin-right:0;padding:0;row-gap:16px}}
