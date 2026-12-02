@@ -3,8 +3,8 @@
 //   o cache só é usado quando não há conexão.
 // - Imagens e fontes: do cache primeiro (carregam rápido), atualizando por trás.
 // - /api e outros sites: nunca passam pelo cache.
-const VERSION = 'orbita-v1';
-const OFFLINE = ['/', '/membro', '/style.css', '/data.js', '/assets/icon-192.png'];
+const VERSION = 'orbita-v2';   // mude ao trocar ícone/imagens: o app apaga o cache antigo
+const OFFLINE = ['/', '/membro', '/style.css', '/data.js', '/assets/icon-192.png?v=2'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(OFFLINE)).catch(() => {}).then(() => self.skipWaiting()));
