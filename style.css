@@ -1175,3 +1175,33 @@ body.app3 .brand{font:800 1rem 'Orbitron',sans-serif!important;letter-spacing:.1
 body.app3 .brand::before{border-radius:0;transform:rotate(45deg);background:linear-gradient(135deg,var(--cy),var(--mg));box-shadow:0 0 12px var(--cy)}
 @media (prefers-reduced-motion:reduce){.sweep{animation:none}}
 @media (max-width:520px){body.app3 .btn{letter-spacing:.06em;font-size:.66rem!important;padding:12px 14px!important}}
+
+/* APP 3.1 — meio-termo: mantém o neon, tira o "8-bit" (sem caixa-alta gritando, sem chanfros, sem scanlines) */
+body.app3{--r:18px}
+body.app3::after{opacity:0}
+body.app3 h1,body.app3 h2,body.app3 h3,body.app3 .app-h,body.app3 .brand{font-family:'Geist',sans-serif!important;text-transform:none!important;letter-spacing:-.02em!important}
+body.app3 .app-h{font-weight:600;font-size:clamp(1.4rem,4vw,1.9rem)}
+body.app3 .bz,body.app3 .bz-in{clip-path:none;border-radius:var(--r)}
+body.app3 .bz-in{border-radius:calc(var(--r) - 1px);overflow:hidden}
+body.app3 .bz-in::after{display:none}
+body.app3 .card,body.app3 .c-profile,body.app3 .c-poll,body.app3 .ev,body.app3 .c-fuel,body.app3 .c-bday,body.app3 .c-rank li{clip-path:none;border-radius:16px}
+body.app3 .btn,body.app3 .pill{clip-path:none;border-radius:999px!important;font:600 .85rem 'Geist',sans-serif!important;letter-spacing:0;text-transform:none;padding:12px 20px!important}
+body.app3 .lvl,body.app3 .days,body.app3 .c-roles span,body.app3 .c-opt{clip-path:none;border-radius:999px}
+body.app3 .c-opt{border-radius:12px}
+body.app3 .c-tank i{clip-path:none;border-radius:99px}
+body.app3 .ah-av,body.app3 .ah-av img,body.app3 .c-av.lg{clip-path:none;border-radius:50%}
+body.app3 .win{clip-path:none;border-radius:20px}
+body.app3 .win::after{border-radius:18px}
+body.app3 .b-stat .ico{clip-path:none;border-radius:12px}
+body.app3 .actions a,body.app3 .tabbar a,body.app3 .app-nav #menu a{font-family:'Geist',sans-serif!important;text-transform:none;letter-spacing:0;font-size:.74rem}
+body.app3 .tabbar a{font-size:10px}
+body.app3 .eyebrow{border-radius:999px;border:1px solid rgba(34,230,255,.35);font-family:'Geist Mono',monospace;letter-spacing:.14em}
+body.app3 .eyebrow::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--cy);box-shadow:0 0 8px var(--cy)}
+body.app3 .hello-sm,body.app3 .b-stat span,body.app3 .vp-num small,body.app3 .c-fuel-top b,body.app3 .c-bday>b,body.app3 .c-fuel-top span{font-family:'Geist',sans-serif;letter-spacing:.04em}
+body.app3 .hello-name{font-family:'Geist',sans-serif;font-weight:600;letter-spacing:-.02em}
+body.app3 .vp-num b,body.app3 .b-stat b{font-family:'Geist',sans-serif;font-weight:600;letter-spacing:-.03em}
+body.app3 .c-rank .rk,body.app3 .c-rank .st{font-family:'Geist Mono',monospace}
+@media (max-width:900px){body.app3 .tabbar{clip-path:none;border-radius:24px}body.app3 .tabbar a{border-radius:16px}}
+@media (min-width:901px){body.app3 header.app-nav{clip-path:none;border-radius:999px}body.app3 .app-nav #menu a{border-radius:999px}}
+body.app3 .brand::before{transform:none;border-radius:50%}
+@media (max-width:520px){body.app3 .btn{font-size:.82rem!important}}
