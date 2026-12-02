@@ -116,6 +116,21 @@ select{font:500 1rem 'Space Grotesk',sans-serif;color:var(--text);background:#0d
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 
 <script>if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>/* tema neon do app (igual à Área do Membro) */
+:root{--bg:#05060f;--surface:#0b1124;--surface2:#111a33;--line:rgba(34,230,255,.22);--muted:#9fb8d6;--pink:#ff3fb4;--purple:#8b5cff;--cyan:#22e6ff;--grad:linear-gradient(90deg,#22e6ff,#7ad7ff 45%,#ff3fb4)}
+body{font-family:'Geist',system-ui,sans-serif;background:radial-gradient(700px 480px at 10% -6%,rgba(34,230,255,.18),transparent 62%),radial-gradient(640px 460px at 100% 0%,rgba(255,63,180,.18),transparent 62%),linear-gradient(rgba(34,230,255,.045) 1px,transparent 1px) 0 0/34px 34px,linear-gradient(90deg,rgba(34,230,255,.045) 1px,transparent 1px) 0 0/34px 34px,#05060f}
+h1{letter-spacing:-.03em;font-weight:600}
+.logo,.grid .h,.ball .l,.board .bl{font-family:'Geist',sans-serif!important;letter-spacing:-.02em;color:var(--cyan);text-shadow:0 0 14px rgba(34,230,255,.5)}
+.tabs button,.btn,input{font-family:'Geist',sans-serif!important}
+.btn{box-shadow:0 0 18px rgba(34,230,255,.35)}
+.panel{background:linear-gradient(180deg,rgba(12,18,38,.96),rgba(7,9,22,.97));border-color:rgba(34,230,255,.3)}
+.cell{font-family:'Geist',sans-serif;border-radius:14px}
+.cell.on{box-shadow:0 0 18px rgba(34,230,255,.5)}
+.cell.free{background:linear-gradient(135deg,#0e3a5c,#5a1f6f)}
+.ball .n{font-family:'Geist',sans-serif;font-weight:600;letter-spacing:-.04em}
+.board,.recent i,.card-head small{font-family:'Geist Mono',monospace!important}
+</style>
 </head>
 <body>
 <div class="wrap">

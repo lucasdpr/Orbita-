@@ -1205,3 +1205,4 @@ body.app3 .c-rank .rk,body.app3 .c-rank .st{font-family:'Geist Mono',monospace}
 @media (min-width:901px){body.app3 header.app-nav{clip-path:none;border-radius:999px}body.app3 .app-nav #menu a{border-radius:999px}}
 body.app3 .brand::before{transform:none;border-radius:50%}
 @media (max-width:520px){body.app3 .btn{font-size:.82rem!important}}
+body.app3:not(.app2) .brand{color:#22e6ff!important;text-shadow:0 0 12px rgba(34,230,255,.5)}
