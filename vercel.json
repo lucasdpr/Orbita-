@@ -13,12 +13,40 @@
           "value": "strict-origin-when-cross-origin"
         }
       ]
+    },
+    {
+      "source": "/sw.js",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache"
+        }
+      ]
+    },
+    {
+      "source": "/manifest.webmanifest",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "application/manifest+json"
+        }
+      ]
     }
   ],
   "crons": [
     {
       "path": "/api/aniversarios",
       "schedule": "0 3 * * *"
+    },
+    {
+      "path": "/api/lembrete",
+      "schedule": "7 23 * * *"
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/u/:id",
+      "destination": "/perfil?id=:id"
     }
   ]
 }

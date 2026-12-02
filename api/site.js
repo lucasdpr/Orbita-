@@ -61,11 +61,11 @@ module.exports = async (req, res) => {
       let game = null;
       try {
         await DB.ensurePlayer(me);
-        const [p] = await sql(`select streak::int as streak, best::int as best, rockets::int as rockets, checkins::int as checkins, last_day::text as last_day, invite_code, (oauth is not null) as linked,
+        const [p] = await sql(`select streak::int as streak, best::int as best, rockets::int as rockets, checkins::int as checkins, last_day::text as last_day, invite_code, (oauth is not null) as linked, remind,
             (select count(*)::int from attendance where user_id = $1) as eventos from players where user_id = $1`, [me.id]);
         const today = DB.dayBR(), yest = DB.dayBR(-1), last = DB.isoDay(p.last_day);
         const streak = last === today || last === yest ? +p.streak : 0;
-        game = { streak, best: +p.best, rockets: +p.rockets, checkins: +p.checkins, today: last === today, eventos: +p.eventos, linked: p.linked === true || p.linked === 't' || p.linked === 'true',
+        game = { remind: p.remind === true || p.remind === 't' || p.remind === 'true', streak, best: +p.best, rockets: +p.rockets, checkins: +p.checkins, today: last === today, eventos: +p.eventos, linked: p.linked === true || p.linked === 't' || p.linked === 'true',
           invite: p.invite_code ? 'https://discord.gg/' + p.invite_code : null, recruits: await DB.recruitsOf(me.id).catch(() => 0) };
       } catch (e) { game = null; }
       return res.status(200).json({ ok: true, user: { ...me, member: true }, profile: { joined: m.joined_at, booster: m.premium_since || null, level: lv, roles: show, bday, staff, game } });
@@ -155,14 +155,14 @@ module.exports = async (req, res) => {
 
     // ---------- ranking ----------
     if (a === 'rank') {
-      const rockets = await sql(`select name, avatar, rockets::int as rockets, streak::int as streak, last_day::text as last_day, last_launch::text as last_launch
+      const rockets = await sql(`select user_id, name, avatar, rockets::int as rockets, streak::int as streak, last_day::text as last_day, last_launch::text as last_launch
         from players where rockets > 0 or streak > 0 order by rockets desc, streak desc, checkins desc limit 10`);
       const today = DB.dayBR(), yest = DB.dayBR(-1), recent = DB.dayBR(-3);
       const inv = await sql('select name, avatar, invite_code, invite_channel from players where invite_code is not null');
       const uses = inv.length ? await DB.inviteUses(inv[0].invite_channel).catch(() => ({})) : {};
       const recruiters = inv.map(p => ({ name: p.name, avatar: p.avatar, n: +(uses[p.invite_code] || 0) })).filter(p => p.n > 0).sort((x, y) => y.n - x.n).slice(0, 10);
       res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=30, stale-while-revalidate=60');
-      return res.status(200).json({ ok: true, rockets: rockets.map(p => { const last = DB.isoDay(p.last_day); return { name: p.name, avatar: p.avatar, rockets: +p.rockets, streak: last === today || last === yest ? +p.streak : 0, launched: !!p.last_launch && DB.isoDay(p.last_launch) >= recent }; }), recruiters });
+      return res.status(200).json({ ok: true, rockets: rockets.map(p => { const last = DB.isoDay(p.last_day); return { id: p.user_id, name: p.name, avatar: p.avatar, rockets: +p.rockets, streak: last === today || last === yest ? +p.streak : 0, launched: !!p.last_launch && DB.isoDay(p.last_launch) >= recent }; }), recruiters });
     }
 
     // ---------- convite pessoal (recrutamento) ----------
@@ -195,6 +195,47 @@ module.exports = async (req, res) => {
         else absent.push(r);
       }
       return res.status(200).json({ ok: true, present: present.map(r => r.name), absent: absent.map(r => r.name) });
+    }
+
+    // ---------- lembrete diário do check-in (DM do bot, só para quem ativar) ----------
+    if (a === 'remind' && req.method === 'POST') {
+      if (!need()) return;
+      await DB.ensurePlayer(me);
+      const on = !!(await readBody(req)).on;
+      await sql('update players set remind = $2 where user_id = $1', [me.id, on]);
+      return res.status(200).json({ ok: true, remind: on });
+    }
+
+    // ---------- perfil público (só de quem já entrou no site) ----------
+    if (a === 'profile') {
+      const id = String((req.query || {}).id || '').replace(/\D/g, '').slice(0, 21);
+      const [p] = id ? await sql(`select user_id, name, avatar, streak::int as streak, best::int as best, rockets::int as rockets, checkins::int as checkins, last_day::text as last_day,
+          (select count(*)::int from attendance where user_id = $1) as eventos, (select count(*)::int from votes where user_id = $1) as votos from players where user_id = $1`, [id]) : [];
+      if (!p) return res.status(404).json({ ok: false, error: 'perfil não encontrado' });
+      const g = await guild(), m = await dc(`/guilds/${g.id}/members/${id}`).catch(() => null);
+      if (!m) return res.status(404).json({ ok: false, error: 'essa pessoa não está mais no servidor' });
+      const mine = g.roles.filter(r => m.roles.includes(r.id)).sort((x, y) => y.position - x.position);
+      const emo = r => (String(r.name).match(/【\s*(.*?)\s*】/) || [])[1] || '';
+      const level = mine.map(r => { const k = String(r.name).normalize('NFKD').match(LEVEL_RE); return k ? { n: +k[1], name: String(r.name).replace(/【.*?】/g, '').split(':')[0].trim(), emoji: emo(r) || '⭐' } : null; }).filter(Boolean).sort((x, y) => y.n - x.n)[0] || null;
+      const crew = mine.find(r => /TRP/.test(String(r.name).normalize('NFKD').toUpperCase()));
+      const trophies = mine.filter(r => /【[^】]*(🏆|👑)[^】]*】/.test(r.name) && !/ticket/i.test(r.name)).map(r => ({ name: String(r.name).replace(/【.*?】/g, '').trim(), emoji: emo(r) }));
+      const staff = m.roles.some(rid => strongRoles(g.roles).has(rid));
+      const today = DB.dayBR(), yest = DB.dayBR(-1), last = DB.isoDay(p.last_day), streak = last === today || last === yest ? +p.streak : 0;
+      let bday = false; const rec = g.chans.find(B.isRecordsChannel);
+      if (rec) { try { bday = B.recordsMap(await B.readMessages(q => dc(q), rec.id), (await dc('/users/@me')).id, null).has(id); } catch (e) { } }
+      const A = [];   // conquistas: [emoji, nome, conquistou?]
+      A.push(['🛰️', 'Entrou no site', true], ['🎂', 'Aniversário cadastrado', bday], ['🔥', '7 dias seguidos', +p.best >= 7], ['☄️', '30 dias seguidos', +p.best >= 30],
+        ['🚀', 'Primeiro foguete', +p.rockets >= 1], ['🌌', '5 foguetes', +p.rockets >= 5], ['🎟️', 'Foi a um evento', +p.eventos >= 1], ['🎪', 'Foi a 5 eventos', +p.eventos >= 5],
+        ['🗳️', 'Votou numa votação', +p.votos >= 1], ['🏆', 'Campeão', trophies.length > 0], ['🛸', 'Tem tripulação', !!crew], ['💎', 'Booster', !!m.premium_since]);
+      res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=60, stale-while-revalidate=120');
+      return res.status(200).json({ ok: true, profile: {
+        id, name: m.nick || m.user.global_name || m.user.username || p.name,
+        avatar: m.avatar ? `https://cdn.discordapp.com/guilds/${g.id}/users/${id}/avatars/${m.avatar}.png?size=256` : m.user.avatar ? `https://cdn.discordapp.com/avatars/${id}/${m.user.avatar}.png?size=256` : null,
+        joined: m.joined_at, level, staff, booster: !!m.premium_since,
+        crew: crew ? { name: String(crew.name).replace(/【.*?】/g, '').replace(/^[╴╶─\s]+/, '').trim(), color: crew.color ? '#' + crew.color.toString(16).padStart(6, '0') : null } : null,
+        trophies, rockets: +p.rockets, streak, best: +p.best, eventos: +p.eventos,
+        achievements: A.map(([emoji, name, got]) => ({ emoji, name, got: !!got }))
+      } });
     }
 
     // ---------- painel da staff ----------

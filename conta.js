@@ -34,6 +34,12 @@
       <div class="c-head">${av(ME, 'lg')}<div><h3>${esc(ME.name)}</h3><div class="c-tags">${p.level ? `<span class="lvl">${esc(p.level.emoji)} Nv. ${p.level.n} · ${esc(p.level.name)}</span>` : ''}${days !== null ? `<span class="days">🛰️ ${days} dia${days === 1 ? '' : 's'} na Órbita</span>` : ''}${p.booster ? '<span class="days">💎 Booster</span>' : ''}${p.staff ? '<span class="days">🛸 Staff</span>' : ''}</div></div><a class="c-out" href="/api/auth?step=logout&back=${back()}">Sair</a></div>
       ${(p.roles || []).length ? `<div class="c-roles">${p.roles.map(r => `<span>${esc(r.emoji)} ${esc(r.name)}</span>`).join('')}</div>` : ''}
       ${checkinHTML(p.game)}
+      <div class="c-tools">
+        <a class="btn small" href="/u/${esc(ME.id)}">👤 Meu perfil público</a>
+        <button class="btn small" id="myCard">🪪 Baixar meu cartão</button>
+        ${p.game ? `<label class="c-switch"><input type="checkbox" id="remindT"${p.game.remind ? ' checked' : ''}><span>🔔 Lembrete diário do check-in (DM às ~20h)</span></label>` : ''}
+        <button class="btn small" id="installBtn" hidden>📲 Instalar o app da Órbita</button>
+      </div>
       <div class="c-bday"><b>🎂 Meu aniversário</b>${b ? `<p>${b.d} de ${esc(b.monthName)} · ${b.days === 0 ? '🎉 é hoje!' : b.days === 1 ? 'amanhã!' : `faltam ${b.days} dias`}</p>` : '<p>Ainda não cadastrado.</p>'}
         <form id="bdForm" class="c-form"><select id="bdD" aria-label="Dia">${Array.from({ length: 31 }, (_, i) => `<option${b && b.d === i + 1 ? ' selected' : ''}>${i + 1}</option>`).join('')}</select><select id="bdM" aria-label="Mês">${MONTHS.map((m, i) => `<option value="${i + 1}"${b && b.m === i + 1 ? ' selected' : ''}>${m}</option>`).join('')}</select><button class="btn small">${b ? 'Alterar' : 'Salvar'}</button></form><small id="bdMsg">Só dia e mês. No dia, a Órbita inteira te dá parabéns. 🎉</small></div>
     </div>`;
@@ -69,12 +75,30 @@
     const j = await api('me'); PROFILE = j.profile || PROFILE; renderProfile(); renderRank();
   });
 
+  // ---------- cartão, lembrete e instalar app ----------
+  let installEvt = null;
+  addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; const b = $('#installBtn'); if (b) b.hidden = false; });
+  document.addEventListener('click', async e => {
+    if (e.target.closest('#myCard')) {
+      const b = e.target.closest('#myCard'); b.disabled = true; b.textContent = '⏳ Gerando…';
+      const r = await api('profile', null, '&id=' + ME.id);
+      if (r.ok && window.OrbitaCard) await window.OrbitaCard.share(r.profile); else alert(r.error || 'Não deu para gerar o cartão.');
+      b.disabled = false; b.textContent = '🪪 Baixar meu cartão';
+    }
+    if (e.target.closest('#installBtn') && installEvt) { installEvt.prompt(); await installEvt.userChoice.catch(() => {}); installEvt = null; e.target.closest('#installBtn').hidden = true; }
+  });
+  document.addEventListener('change', async e => {
+    if (e.target.id !== 'remindT') return;
+    const r = await api('remind', { on: e.target.checked });
+    if (!r.ok) { e.target.checked = !e.target.checked; alert(r.error || 'Não deu certo.'); }
+  });
+
   // ---------- ranking de foguetes ----------
   async function renderRank() {
     const box = $('#rankList'); if (!box) return;
     const j = await api('rank');
     const list = j.ok ? j.rockets : [];
-    box.innerHTML = list.length ? list.map((p, i) => `<li class="${p.launched ? 'hot' : ''}"><span class="pos">${['🥇', '🥈', '🥉'][i] || (i + 1) + 'º'}</span>${av(p, 'sm')}<span class="nm">${esc(p.name)}${p.launched ? ' <em>🚀 acabou de lançar!</em>' : ''}</span><span class="rk">🚀 ${p.rockets}</span><span class="st">🔥 ${p.streak}</span></li>`).join('')
+    box.innerHTML = list.length ? list.map((p, i) => `<li class="${p.launched ? 'hot' : ''}"><span class="pos">${['🥇', '🥈', '🥉'][i] || (i + 1) + 'º'}</span>${av(p, 'sm')}<span class="nm">${p.id ? `<a href="/u/${esc(p.id)}">${esc(p.name)}</a>` : esc(p.name)}${p.launched ? ' <em>🚀 acabou de lançar!</em>' : ''}</span><span class="rk">🚀 ${p.rockets}</span><span class="st">🔥 ${p.streak}</span></li>`).join('')
       : '<li class="empty">Ninguém lançou foguete ainda. Faça seu check-in e seja a primeira pessoa! 🚀</li>';
   }
 
