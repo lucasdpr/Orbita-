@@ -31,7 +31,7 @@ async function guild() {
   G = { id: G.id, at: Date.now(), chans, roles };
   return G;
 }
-const strongRoles = roles => new Set(roles.filter(r => { const p = BigInt(r.permissions || 0); return (p & 8n) || (p & 8192n); }).map(r => r.id));
+const { strongRoles } = require('./_staff');
 const clean = (s, n) => String(s || '').replace(/[\u0000-\u001f<>@`]/g, '').trim().slice(0, n);
 const LEVEL_RE = /(?:lvl|level|nivel)\s*(\d{1,4})/i;
 const IDENT = /pronome|ele\/|ela\/|elu\/|lesbica|gay|bissexual|pansexual|arrom|hetero|cis|trans|binario|fluido|intersexo|femboy|tomboy|furry|twink|urso/i;
