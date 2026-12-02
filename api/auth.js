@@ -29,6 +29,24 @@ module.exports = async (req, res) => {
   const redirect = to => { res.statusCode = 302; res.setHeader('Location', to); return res.end(); };
 
   if (step === 'me') return res.status(200).json({ user: S.getSession(req) || null });
+
+  // ---- login por código (para o app instalado no iPhone, onde a página do Discord pode não voltar logada)
+  // 1) o app pede um código; 2) a pessoa digita /entrar CÓDIGO no Discord; 3) o app confere e entra.
+  if (step === 'code_new' && req.method === 'POST') {
+    const code = String(crypto.randomInt(0, 1e6)).padStart(6, '0'), nonce = crypto.randomBytes(16).toString('hex');
+    await DB.sql("delete from login_codes where created < now() - interval '1 hour'").catch(() => {});
+    await DB.sql('insert into login_codes (code, nonce) values ($1, $2) on conflict (code) do update set nonce = excluded.nonce, user_id = null, used = false, created = now()', [code, nonce]);
+    return res.status(200).json({ ok: true, code, nonce });
+  }
+  if (step === 'code_check') {
+    const code = String(q.code || '').replace(/\D/g, ''), nonce = String(q.nonce || '');
+    // o "nonce" fica só no aparelho que pediu o código: ninguém consegue entrar com o código de outra pessoa
+    const [r] = await DB.sql(`update login_codes set used = true where code = $1 and nonce = $2 and user_id is not null and not used
+      and created > now() - interval '10 minutes' returning user_id, name, avatar, member`, [code, nonce]);
+    if (!r) return res.status(200).json({ ok: false, waiting: true });
+    S.startSession(res, { id: r.user_id, name: r.name, avatar: r.avatar, member: r.member === true || r.member === 't' || r.member === 'true' });
+    return res.status(200).json({ ok: true });
+  }
   if (step === 'logout') { S.endSession(res); return redirect(safeBack(q.back)); }
 
   if (!process.env.DISCORD_CLIENT_SECRET || !process.env.SESSION_SECRET) return res.status(503).send('Login com Discord ainda não configurado (falta DISCORD_CLIENT_SECRET ou SESSION_SECRET no Vercel).');

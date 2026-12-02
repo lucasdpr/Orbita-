@@ -8,6 +8,7 @@
 const crypto = require('crypto');
 const B = require('./_birthdays');
 const R = require('./_roles');
+const DB = require('./_db');
 const API = 'https://discord.com/api/v10';
 const EPHEMERAL = 64;
 
@@ -85,6 +86,17 @@ module.exports = async (req, res) => {
       for (const m of mine) await dc(`/channels/${rec.id}/messages/${m.id}`, 'DELETE');
       return reply(res, `🎉 Anotado: **${b.d} de ${B.MONTH_NAMES[b.m - 1]}**! No dia, a Órbita inteira vai te dar parabéns no bate-papo. 💜\n(Para mudar ou remover, é só clicar no botão de novo.)`);
     }
+    // ---- /entrar CÓDIGO: liga o código mostrado no app à conta de quem digitou (login sem sair do app)
+    if (it.type === 2 && name === 'entrar') {
+      const code = String(((it.data.options || [])[0] || {}).value || '').replace(/\D/g, '');
+      const u = it.member && it.member.user ? it.member.user : {};
+      const avatar = u.avatar ? `https://cdn.discordapp.com/avatars/${u.id}/${u.avatar}.png?size=128` : null;
+      const done = code.length === 6 ? await DB.sql(`update login_codes set user_id = $2, name = $3, avatar = $4, member = true
+        where code = $1 and user_id is null and not used and created > now() - interval '10 minutes' returning 1`,
+        [code, userId, String(it.member.nick || u.global_name || u.username || '').slice(0, 40), avatar]) : [];
+      return reply(res, done.length ? '✅ Pronto! Pode voltar para o app da Órbita: você já está entrando. 🚀' : '❌ Código inválido ou vencido. Gere um novo no app (vale 10 minutos).');
+    }
+
     // ---- painéis de cargos: a pessoa escolhe no menu e o bot ajusta os cargos dela (uma chamada só)
     if (it.type === 3 && String(name).startsWith('roles:')) {
       const [, catId] = String(name).split(':');
