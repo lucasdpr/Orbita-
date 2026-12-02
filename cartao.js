@@ -42,9 +42,10 @@
     const got = (p.achievements || []).filter(a => a.got).map(a => a.emoji);
     if (got.length) { ctx.fillStyle = '#c9bfe6'; ctx.font = "600 34px 'JetBrains Mono', monospace"; ctx.fillText(`CONQUISTAS ${got.length}/${(p.achievements || []).length}`, W / 2, y); ctx.font = '72px serif'; ctx.fillText(got.slice(0, 10).join(' '), W / 2, y + 100); y += 170; }
     // rodapé
-    ctx.fillStyle = 'rgba(255,255,255,.08)'; rr(ctx, 90, H - 250, W - 180, 140, 70); ctx.fill();
-    ctx.fillStyle = '#f4effa'; ctx.font = "700 44px 'Space Grotesk', sans-serif"; ctx.fillText('Vem pra Órbita! 🪐', W / 2, H - 190);
-    ctx.fillStyle = '#6bd6ff'; ctx.font = "600 34px 'JetBrains Mono', monospace"; ctx.fillText('discord.gg/aD2ArYSsm4', W / 2, H - 135);
+    ctx.fillStyle = 'rgba(255,255,255,.08)'; rr(ctx, 90, H - 290, W - 180, 200, 60); ctx.fill();
+    ctx.fillStyle = '#f4effa'; ctx.font = "700 44px 'Space Grotesk', sans-serif"; ctx.fillText('Vem pra Órbita! 🪐', W / 2, H - 228);
+    ctx.fillStyle = '#6bd6ff'; ctx.font = "600 34px 'JetBrains Mono', monospace"; ctx.fillText('discord.gg/aD2ArYSsm4', W / 2, H - 172);
+    ctx.fillStyle = '#ff7ae0'; ctx.font = "600 30px 'JetBrains Mono', monospace"; ctx.fillText('orbita-blue-psi.vercel.app', W / 2, H - 124);
     return c;
   }
   async function share(p) {
@@ -54,7 +55,7 @@
     if (!blob && p.avatar) blob = await toBlob(await draw({ ...p, avatar: null }));
     if (!blob) { alert('Não deu para gerar o cartão neste navegador.'); return; }
     const file = new File([blob], 'cartao-orbita.png', { type: 'image/png' });
-    if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], title: 'Meu cartão da Órbita', text: 'Vem pra Órbita! 🪐 discord.gg/aD2ArYSsm4' }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+    if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], title: 'Meu cartão da Órbita', text: 'Vem pra Órbita! 🪐\nDiscord: https://discord.gg/aD2ArYSsm4\nSite: https://orbita-blue-psi.vercel.app' + (p.id ? '/u/' + p.id : '') }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'cartao-orbita.png'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
   }
   window.OrbitaCard = { draw, share };
