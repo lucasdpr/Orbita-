@@ -712,3 +712,12 @@ body.page{min-height:100vh;background:radial-gradient(1200px 700px at 10% -10%,#
 .icon-notice p{margin:6px 0 10px;font-size:.88rem;color:var(--muted);line-height:1.45}
 .icon-notice p b{color:var(--text)}
 .c-pushmsg{width:100%;color:var(--muted);font-size:.82rem}
+
+/* ---------- login por código ---------- */
+.code-login{position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(5,3,12,.75);backdrop-filter:blur(6px)}
+.code-card{position:relative;width:100%;max-width:420px;padding:24px;border-radius:22px;background:#140d2b;border:1px solid rgba(255,122,224,.45);box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.code-card h3{margin:0 0 12px}
+.code-num{font:700 2.6rem 'JetBrains Mono',monospace;letter-spacing:4px;text-align:center;padding:14px;border-radius:16px;background:rgba(255,255,255,.06);margin-bottom:14px;color:#ffd1f4}
+.code-card ol{margin:0 0 14px;padding-left:20px;line-height:1.6;color:var(--muted)}.code-card ol b{color:var(--text)}
+.code-wait{color:var(--muted);font-size:.88rem;margin:12px 0 0}
+.code-x{position:absolute;top:12px;right:12px;background:none;border:0;color:var(--muted);font-size:1.1rem;cursor:pointer}

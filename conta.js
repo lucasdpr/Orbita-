@@ -26,7 +26,7 @@
   function renderProfile() {
     const sec = $('#perfil'); if (!sec) return;
     const box = $('#perfilBox');
-    if (!ME) { box.innerHTML = `<div class="card c-login"><p>Entre com sua conta do Discord para ver seu perfil na Órbita, cadastrar seu aniversário, votar nas enquetes e confirmar presença nos eventos.</p><a class="btn discord" href="${loginUrl(location.pathname)}">Entrar com Discord</a><small>O site só vê seu nome e sua foto.</small></div>`; return; }
+    if (!ME) { box.innerHTML = `<div class="card c-login"><p>Entre com sua conta do Discord para ver seu perfil na Órbita, cadastrar seu aniversário, votar nas enquetes e confirmar presença nos eventos.</p><a class="btn discord" href="${loginUrl(location.pathname)}">Entrar com Discord</a> <button class="btn ghost-btn" data-code-login>📲 Entrar com código</button><small>O site só vê seu nome e sua foto.</small></div>`; return; }
     if (!ME.member) { box.innerHTML = `<div class="card c-login"><p>Oi, <b>${esc(ME.name)}</b>! Você ainda não está no servidor da Órbita.</p><a class="btn" data-invite href="https://discord.gg/aD2ArYSsm4" target="_blank" rel="noopener">Entrar no servidor</a> <a class="c-out" href="/api/auth?step=logout&back=${back()}">Sair</a></div>`; return; }
     const p = PROFILE || {}, days = p.joined ? Math.max(0, Math.floor((Date.now() - new Date(p.joined)) / 864e5)) : null;
     const b = p.bday;

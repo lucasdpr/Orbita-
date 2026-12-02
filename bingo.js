@@ -57,7 +57,8 @@
     if (player) drawPlayer();
     renderHost();
   }
-  setInterval(() => { if (!document.hidden) poll(); }, 3000);
+  // pergunta "saiu número novo?" a cada 3 s só durante a rodada; fora dela, a cada 10 s (economiza a cota do site)
+  (function loop() { setTimeout(async () => { if (!document.hidden) await poll(); loop(); }, S.round && !S.ended ? 3000 : 10000); })();
   document.addEventListener('visibilitychange', () => { if (!document.hidden) poll(); });
 
   // ---------- abas (#staff abre direto no sorteio) ----------
