@@ -17,7 +17,7 @@
   // ---------- topo do app: saudação com foto, nível e sequência ----------
   fetch('/api/site?a=me').then(r => r.json()).then(j => {
     const u = j.user, p = j.profile || {};
-    if (p.staff) $('#staffLink').hidden = false;
+    if (p.staff) { $('#staffLink').hidden = false; $('#staffSwitch').hidden = false; }
     if (!u) { $('#ahHello').textContent = 'Bem-vinde à'; $('#ahName').textContent = 'Órbita'; $('#ahMeta').textContent = 'Entre com o Discord para começar'; $('#ahAv').textContent = 'Ó'; return; }
     const h = +new Intl.DateTimeFormat('en-US', { hour: 'numeric', hour12: false, timeZone: 'America/Sao_Paulo' }).format(new Date());
     $('#ahHello').textContent = h < 12 ? 'Bom dia,' : h < 18 ? 'Boa tarde,' : 'Boa noite,';

@@ -1206,3 +1206,13 @@ body.app3 .c-rank .rk,body.app3 .c-rank .st{font-family:'Geist Mono',monospace}
 body.app3 .brand::before{transform:none;border-radius:50%}
 @media (max-width:520px){body.app3 .btn{font-size:.82rem!important}}
 body.app3:not(.app2) .brand{color:#22e6ff!important;text-shadow:0 0 12px rgba(34,230,255,.5)}
+/* botão de trocar Membro ⇄ Staff */
+.staff-switch{display:flex;align-items:center;gap:14px;margin:18px 0 6px;padding:14px 18px;border-radius:18px;text-decoration:none;color:#e9f7ff;
+  background:linear-gradient(90deg,rgba(255,63,180,.18),rgba(34,230,255,.10));border:1px solid rgba(255,63,180,.5);box-shadow:0 0 22px rgba(255,63,180,.18);transition:transform .3s cubic-bezier(.32,.72,0,1)}
+.staff-switch[hidden]{display:none}
+.staff-switch.back{border-color:rgba(34,230,255,.5);background:linear-gradient(90deg,rgba(34,230,255,.16),rgba(139,92,255,.10));box-shadow:0 0 22px rgba(34,230,255,.15)}
+.staff-switch:hover{transform:translateY(-2px)}
+.staff-switch .ss-ico{font-size:1.5rem}
+.staff-switch b{display:block;font:600 1rem 'Geist',sans-serif}
+.staff-switch small{color:#9fb8d6;font-size:.82rem}
+.staff-switch .ss-go{margin-left:auto;width:34px;height:34px;display:grid;place-items:center;border-radius:50%;background:rgba(255,255,255,.08)}
