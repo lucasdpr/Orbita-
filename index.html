@@ -55,8 +55,6 @@
     <a href="#mudae">Mudae</a>
     <a href="#eventos">Eventos</a>
     <a href="#tripulacoes">Tripulações</a>
-    <a href="#foguetes">Foguetes</a>
-    <a href="#votacoes">Votações</a>
     <a href="#canais">Canais</a>
     <a href="#hall">Hall da Fama</a>
     <a class="btn small" data-invite href="#">Entrar</a>
@@ -290,31 +288,13 @@
     <p class="crew-cta" id="crewCta"></p>
   </section>
 
-  <!-- VOTAÇÕES (conta.js) -->
-  <section id="votacoes" class="sec">
-    <p class="kicker">A galera decide</p>
-    <h2><span class="grad">Votações</span> da Órbita 🗳️</h2>
-    <p class="sub">Entre com seu Discord e vote. Um voto por pessoa, e você pode trocar enquanto a votação estiver aberta.</p>
-    <div class="c-polls" id="pollList"></div>
-    <details class="card c-new" id="pollNew" hidden><summary>➕ Nova votação (staff)</summary>
-      <form id="pollForm" class="c-form col"><input id="pollTitle" maxlength="120" placeholder="Pergunta (ex.: Miss Órbita 2026)" required><textarea id="pollOpts" rows="4" placeholder="Uma opção por linha (2 a 10)" required></textarea><button class="btn small">Criar votação</button><small id="pollMsg"></small></form>
-    </details>
-  </section>
-
-  <!-- MINHA ÓRBITA (conta.js) -->
-  <section id="perfil" class="sec">
-    <p class="kicker">Sua conta</p>
-    <h2>Minha <span class="grad">Órbita</span> 🛰️</h2>
-    <div id="perfilBox"></div>
-  </section>
-
-  <!-- RANKING DE FOGUETES (conta.js) -->
-  <section id="foguetes" class="sec">
-    <p class="kicker">Diário de bordo</p>
-    <h2>Ranking de <span class="grad">foguetes</span> 🚀</h2>
-    <p class="sub">Faça check-in no site todo dia. A cada 7 dias seguidos, seu foguete decola e você sobe no ranking.</p>
-    <ol class="c-rank" id="rankList"></ol>
-    <a class="btn" href="#perfil">⛽ Fazer meu check-in</a>
+  <!-- CONVITE PARA A ÁREA DO MEMBRO -->
+  <section class="sec" id="membro-cta">
+    <div class="card cta-member">
+      <div><p class="kicker">Para quem está no servidor</p><h2>Sua <span class="grad">Área do Membro</span> 🛰️</h2>
+      <p class="sub">Entre com o Discord e tenha seu perfil, faça check-in diário para lançar foguetes 🚀, vote nas enquetes, confirme presença nos eventos e jogue o Bingo.</p></div>
+      <a class="btn" href="/membro">Abrir minha Área do Membro →</a>
+    </div>
   </section>
 
   <!-- CALENDÁRIO ANUAL (data.js -> calendar) -->

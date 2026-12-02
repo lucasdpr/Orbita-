@@ -197,6 +197,48 @@ module.exports = async (req, res) => {
       return res.status(200).json({ ok: true, present: present.map(r => r.name), absent: absent.map(r => r.name) });
     }
 
+    // ---------- painel da staff ----------
+    if (['stats', 'event', 'voice'].includes(a)) {
+      if (!need()) return;
+      const g = await guild(), m = await dc(`/guilds/${g.id}/members/${me.id}`).catch(() => null);
+      if (!m || !m.roles.some(id => strongRoles(g.roles).has(id))) return res.status(403).json({ ok: false, error: 'só a staff pode ver isso' });
+
+      if (a === 'voice') return res.status(200).json({ ok: true, channels: g.chans.filter(c => c.type === 2 || c.type === 13).sort((x, y) => x.position - y.position).map(c => ({ id: c.id, name: c.name })) });
+
+      if (a === 'stats') {
+        const today = DB.dayBR(), yest = DB.dayBR(-1), week = DB.dayBR(-6);
+        const [n] = await sql(`select count(*)::int as players,
+            count(*) filter (where last_day = $1::date)::int as hoje,
+            count(*) filter (where last_day >= $2::date)::int as semana,
+            coalesce(sum(rockets), 0)::int as foguetes from players`, [today, week]);
+        const sumiram = await sql(`select name, avatar, streak::int as streak, last_day::text as last_day from players
+          where streak >= 3 and last_day < $1::date order by streak desc limit 10`, [yest]);
+        const eventos = await sql(`select r.event_key, count(*)::int as confirmaram,
+            (select count(*)::int from attendance a where a.event_key = r.event_key) as foram
+          from rsvps r group by r.event_key order by max(r.at) desc limit 10`);
+        const votos = await sql(`select p.title, p.open, (select count(*)::int from votes v where v.poll_id = p.id) as votos from polls p order by p.id desc limit 5`);
+        return res.status(200).json({ ok: true, players: +n.players, hoje: +n.hoje, semana: +n.semana, foguetes: +n.foguetes,
+          sumiram: sumiram.map(x => ({ name: x.name, avatar: x.avatar, streak: +x.streak, last: DB.isoDay(x.last_day) })),
+          eventos: eventos.map(x => ({ key: x.event_key, confirmaram: +x.confirmaram, foram: +x.foram })),
+          votos: votos.map(x => ({ title: x.title, open: x.open === true || x.open === 't' || x.open === 'true', votos: +x.votos })) });
+      }
+
+      if (a === 'event' && req.method === 'POST') {   // cria o evento oficial no Discord
+        const b = await readBody(req);
+        const name = clean(b.name, 100), desc = String(b.description || '').slice(0, 1000);
+        const start = new Date(b.start), end = b.end ? new Date(b.end) : null;
+        if (!name || isNaN(start) || start < Date.now() - 60e3) return res.status(400).json({ ok: false, error: 'preencha o nome e uma data/hora no futuro' });
+        const voice = b.channel_id && g.chans.find(c => c.id === String(b.channel_id) && (c.type === 2 || c.type === 13));
+        const body = voice
+          ? { name, description: desc, scheduled_start_time: start.toISOString(), ...(end && !isNaN(end) ? { scheduled_end_time: end.toISOString() } : {}), privacy_level: 2, entity_type: voice.type === 13 ? 1 : 2, channel_id: voice.id }
+          : { name, description: desc, scheduled_start_time: start.toISOString(), scheduled_end_time: (end && !isNaN(end) ? end : new Date(+start + 2 * 3600e3)).toISOString(), privacy_level: 2, entity_type: 3, entity_metadata: { location: clean(b.location, 100) || 'Órbita' } };
+        try {
+          const ev = await dc(`/guilds/${g.id}/scheduled-events`, 'POST', body);
+          return res.status(200).json({ ok: true, url: `https://discord.com/events/${g.id}/${ev.id}` });
+        } catch (e) { return res.status(200).json({ ok: false, error: e.status === 403 ? 'o bot não tem permissão para criar eventos' : 'o Discord recusou o evento (confira data e call)' }); }
+      }
+    }
+
     return res.status(400).json({ ok: false, error: 'ação desconhecida' });
   } catch (e) {
     return res.status(e.status === 503 ? 503 : 502).json({ ok: false, error: e.message });

@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Área do Membro | Órbita</title>
+<meta name="description" content="Área do Membro da Órbita: seu perfil, check-in e foguetes, votações e eventos.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0a0614">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/icon-32.png" type="image/png" sizes="32x32">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script>document.documentElement.classList.add('entered')</script>
+</head>
+<body class="page">
+<header class="nav" id="nav">
+  <a href="/" class="brand">Órbita</a>
+  <nav id="menu">
+    <a href="/">← Site</a>
+    <a href="#perfil">Perfil</a>
+    <a href="#foguetes">Foguetes</a>
+    <a href="#votacoes">Votações</a>
+    <a href="#eventos">Eventos</a>
+    <a href="/bingo">Bingo</a>
+    <a href="/staff" id="staffLink" hidden>🛸 Staff</a>
+    <a class="btn small" data-invite href="https://discord.gg/aD2ArYSsm4" target="_blank" rel="noopener">Discord</a>
+  </nav>
+</header>
+
+<main class="page-main">
+  <section id="perfil" class="sec">
+    <p class="kicker">Área do Membro</p>
+    <h2>Minha <span class="grad">Órbita</span> 🛰️</h2>
+    <div id="perfilBox"></div>
+  </section>
+
+  <section id="foguetes" class="sec">
+    <p class="kicker">Diário de bordo</p>
+    <h2>Ranking de <span class="grad">foguetes</span> 🚀</h2>
+    <p class="sub">Faça check-in todo dia (no seu perfil, aqui em cima). A cada 7 dias seguidos, seu foguete decola.</p>
+    <ol class="c-rank" id="rankList"></ol>
+  </section>
+
+  <section id="votacoes" class="sec">
+    <p class="kicker">A galera decide</p>
+    <h2><span class="grad">Votações</span> 🗳️</h2>
+    <p class="sub">Um voto por pessoa. Dá para trocar enquanto a votação estiver aberta.</p>
+    <div class="c-polls" id="pollList"></div>
+  </section>
+
+  <section id="eventos" class="sec">
+    <p class="kicker">Agenda</p>
+    <h2>Próximos <span class="grad">eventos</span> 🎉</h2>
+    <p class="sub">Confirme presença com "Eu vou!" e veja quem mais vai.</p>
+    <div class="events" id="events"></div>
+  </section>
+</main>
+
+<script src="data.js"></script>
+<script src="membro.js"></script>
+<script src="conta.js" defer></script>
+</body>
+</html>
