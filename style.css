@@ -721,3 +721,80 @@ body.page{min-height:100vh;background:radial-gradient(1200px 700px at 10% -10%,#
 .code-card ol{margin:0 0 14px;padding-left:20px;line-height:1.6;color:var(--muted)}.code-card ol b{color:var(--text)}
 .code-wait{color:var(--muted);font-size:.88rem;margin:12px 0 0}
 .code-x{position:absolute;top:12px;right:12px;background:none;border:0;color:var(--muted);font-size:1.1rem;cursor:pointer}
+
+/* =====================================================================
+   APP (Área do Membro) — visual de app: mais claro e colorido, 4 níveis de superfície,
+   vidro com contraste garantido, barra de navegação embaixo no celular.
+   ===================================================================== */
+body.app{
+  --s0:#140b30;            /* fundo (nunca preto puro) */
+  --s1:rgba(255,255,255,.075);   /* cartão */
+  --s2:rgba(255,255,255,.12);    /* cartão destacado */
+  --s3:#2a1d5c;            /* janelas/sobreposições */
+  --ln:rgba(255,255,255,.16);
+  --tx:#fbf8ff; --tx2:#e2d9fb;  /* textos claros (contraste AA sobre o fundo) */
+  --muted:#cfc3f2;
+  --surface:var(--s1); --line:var(--ln); --text:var(--tx);
+  color:var(--tx);
+  background:
+    radial-gradient(900px 520px at 0% -5%,rgba(184,107,255,.55),transparent 60%),
+    radial-gradient(800px 520px at 100% 0%,rgba(255,122,224,.40),transparent 60%),
+    radial-gradient(900px 700px at 50% 110%,rgba(107,214,255,.30),transparent 60%),
+    linear-gradient(180deg,#1d1046 0%,var(--s0) 55%,#100828 100%);
+  background-attachment:fixed;
+}
+body.app .page-main{padding-top:84px;padding-bottom:110px}
+body.app .sec{padding-top:22px;padding-bottom:22px}
+body.app .card,body.app .c-fuel,body.app .c-bday,body.app .c-rank li,body.app .c-poll,body.app .ev{background:var(--s1);border-color:var(--ln);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+body.app .c-fuel{background:linear-gradient(135deg,rgba(255,122,224,.22),rgba(184,107,255,.18) 50%,rgba(107,214,255,.16));border-color:rgba(255,122,224,.55)}
+body.app .sub,body.app .c-fuel p,body.app .c-bday p,body.app small{color:var(--muted)}
+body.app #installBtn{display:none!important}
+.app-h{font-size:1.35rem;margin:0 0 14px;letter-spacing:-.01em}
+
+/* topo com saudação */
+.app-hero{position:relative;overflow:hidden;margin:6px 0 14px;padding:22px 20px;border-radius:26px;
+  background:linear-gradient(135deg,#7b2ff7 0%,#c23cc9 55%,#ff6fb5 100%);box-shadow:0 18px 50px rgba(194,60,201,.35)}
+.ah-stars{position:absolute;inset:0;opacity:.55;background-image:radial-gradient(2px 2px at 20% 30%,#fff,transparent),radial-gradient(1.5px 1.5px at 70% 20%,#fff,transparent),radial-gradient(2px 2px at 85% 70%,#fff,transparent),radial-gradient(1.5px 1.5px at 40% 80%,#fff,transparent),radial-gradient(1px 1px at 55% 45%,#fff,transparent)}
+.ah-row{position:relative;display:flex;align-items:center;gap:16px}
+.ah-av{position:relative;flex:none;width:72px;height:72px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:700 1.8rem 'Space Grotesk',sans-serif;color:#fff;background:rgba(255,255,255,.22);box-shadow:0 0 0 3px rgba(255,255,255,.85);overflow:hidden}
+.ah-av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ah-txt small{color:rgba(255,255,255,.9);font-size:.95rem}
+.ah-txt h1{margin:2px 0 8px;font-size:clamp(1.5rem,6vw,2.2rem);line-height:1.1;color:#fff;word-break:break-word}
+.ah-chips{display:flex;flex-wrap:wrap;gap:6px}
+.ah-chips span{padding:4px 10px;border-radius:999px;font-size:.8rem;font-weight:600;color:#fff;background:rgba(20,8,48,.32);border:1px solid rgba(255,255,255,.35)}
+
+/* instalar */
+.install-card{position:relative;display:flex;align-items:center;gap:12px;margin:0 0 14px;padding:14px 40px 14px 14px;border-radius:20px;background:var(--s2);border:1px solid rgba(107,214,255,.5);backdrop-filter:blur(14px)}
+.install-card img{width:52px;height:52px;border-radius:14px;flex:none}
+.install-card b{display:block}.install-card p{margin:4px 0 0;font-size:.85rem;color:var(--muted);line-height:1.4}
+.install-card p b{display:inline;color:var(--tx)}
+.ios-share{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:5px;background:#0a84ff;color:#fff;font-size:.75rem}
+.ic-x{position:absolute;top:8px;right:10px;background:none;border:0;color:var(--muted);font-size:1rem;cursor:pointer}
+
+/* atalhos */
+.quick{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin:0 0 6px}
+.quick a{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 4px;border-radius:18px;background:var(--s1);border:1px solid var(--ln);color:var(--tx2);font-size:.8rem;font-weight:600;text-decoration:none;transition:transform .15s,background .2s}
+.quick a span{font-size:1.6rem;line-height:1}
+.quick a:active{transform:scale(.95)}.quick a:hover{background:var(--s2)}
+@media (max-width:560px){.quick{grid-template-columns:repeat(3,1fr)}}
+
+/* barra de navegação embaixo (só celular) */
+.tabbar{display:none}
+@media (max-width:900px){
+  body.app .app-nav{display:none}
+  body.app .page-main{padding-top:14px}
+  .tabbar{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:900;display:grid;grid-template-columns:repeat(5,1fr);padding:6px;border-radius:24px;
+    background:rgba(42,29,92,.88);border:1px solid var(--ln);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 14px 40px rgba(0,0,0,.45)}
+  .tabbar a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;border-radius:18px;color:var(--muted);font-size:.68rem;font-weight:600;text-decoration:none}
+  .tabbar a span{font-size:1.3rem;line-height:1.1}
+  .tabbar a.on{color:#fff;background:linear-gradient(135deg,rgba(255,122,224,.45),rgba(184,107,255,.45))}
+}
+@media (prefers-reduced-motion:reduce){.quick a{transition:none}}
+/* correções do app */
+[hidden]{display:none!important}
+html:has(body.app){background:#140b30}
+body.app{background-attachment:scroll;min-height:100vh}
+body.app .app-hero,body.app .install-card,body.app .quick{max-width:1100px;margin-left:auto;margin-right:auto}
+body.app .page-main>.app-hero,body.app .page-main>.install-card,body.app .page-main>.quick{width:calc(100% - 32px)}
+@media (min-width:901px){body.app .page-main{padding-top:100px}}
+body.app .c-profile{max-width:none}
