@@ -1219,4 +1219,17 @@ body.app3:not(.app2) .brand{color:#22e6ff!important;text-shadow:0 0 12px rgba(34
 /* celular: atalhos em 3×2 (todos visíveis, inclusive "Site") em vez de rolar para o lado */
 @media (max-width:900px){body.app2 .actions{grid-template-columns:repeat(3,1fr);overflow:visible;margin-left:0;margin-right:0;padding:0;row-gap:16px}}
 /* marca do app: ícone da Órbita (vaquinha) no lugar da bolinha */
-body.app3 .brand::before{content:"";width:26px;height:26px;border-radius:8px;transform:none;background:url(/assets/icon-192.png?v=2) center/cover;box-shadow:0 0 10px rgba(34,230,255,.45)}
+body.app3 .brand::before{content:"";width:26px;height:26px;border-radius:8px;transform:none;background:url(/assets/icon-192.png?v=3) center/cover;box-shadow:0 0 10px rgba(34,230,255,.45)}
+/* janelinha "Ativar notificações?" ao entrar */
+.push-ask{position:fixed;left:0;right:0;bottom:calc(96px + env(safe-area-inset-bottom));z-index:60;display:flex;justify-content:center;padding:0 16px;animation:paIn .5s cubic-bezier(.32,.72,0,1)}
+@keyframes paIn{from{transform:translateY(30px);opacity:0}}
+@media (prefers-reduced-motion:reduce){.push-ask{animation:none}}
+@media (min-width:901px){.push-ask{bottom:24px}}
+.pa-card{display:flex;gap:14px;align-items:flex-start;max-width:460px;width:100%;padding:16px;border-radius:20px;color:#e9f7ff;
+  background:rgba(8,12,28,.94);border:1px solid rgba(34,230,255,.45);box-shadow:0 0 30px rgba(34,230,255,.2),0 20px 40px rgba(0,0,0,.5);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.pa-card img{width:48px;height:48px;border-radius:14px;flex:none}
+.pa-card b{font-family:'Geist','Space Grotesk',sans-serif}
+.pa-card p{margin:4px 0 10px;font-size:.88rem;line-height:1.4;color:#b9cbe3}
+.pa-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.pa-no{background:none;border:0;color:#9fb8d6;font:500 .88rem 'Geist','Space Grotesk',sans-serif;cursor:pointer;padding:8px}
+.pa-msg{display:block;margin-top:6px;color:#bdf4ff}
