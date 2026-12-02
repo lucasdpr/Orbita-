@@ -24,49 +24,79 @@
 
 <script>if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 </head>
-<body class="page">
-<header class="nav" id="nav">
+<body class="page app">
+<header class="nav app-nav" id="nav">
   <a href="/" class="brand">Órbita</a>
   <nav id="menu">
-    <a href="/">← Site</a>
+    <a href="/">Site</a>
     <a href="#perfil">Perfil</a>
     <a href="#foguetes">Foguetes</a>
     <a href="#votacoes">Votações</a>
     <a href="#eventos">Eventos</a>
     <a href="/bingo">Bingo</a>
     <a href="/staff" id="staffLink" hidden>🛸 Staff</a>
-    <a class="btn small" data-invite href="https://discord.gg/aD2ArYSsm4" target="_blank" rel="noopener">Discord</a>
   </nav>
 </header>
 
 <main class="page-main">
+  <!-- topo do app: saudação -->
+  <section class="app-hero" id="appHero">
+    <div class="ah-stars" aria-hidden="true"></div>
+    <div class="ah-row">
+      <span class="ah-av" id="ahAv">🪐</span>
+      <div class="ah-txt"><small id="ahHello">Bem-vinde à</small><h1 id="ahName">Órbita</h1><div class="ah-chips" id="ahChips"></div></div>
+    </div>
+  </section>
+
+  <!-- instalar o app (aparece para todo mundo que ainda não instalou) -->
+  <section class="install-card" id="installCard" hidden>
+    <img src="/assets/icon-180.png?v=2" alt="">
+    <div><b>Instale o app da Órbita</b><p id="installTxt">Ícone na tela inicial, check-in em 1 toque e aviso de eventos.</p></div>
+    <button class="btn small" id="installGo" hidden>Instalar</button>
+    <button class="ic-x" id="installX" aria-label="Fechar">✕</button>
+  </section>
+
+  <!-- atalhos -->
+  <nav class="quick" aria-label="Atalhos">
+    <a href="#perfil"><span>🚀</span>Check-in</a>
+    <a href="/bingo"><span>🎱</span>Bingo</a>
+    <a href="#eventos"><span>🎉</span>Eventos</a>
+    <a href="#votacoes"><span>🗳️</span>Votar</a>
+    <a href="#foguetes"><span>🏆</span>Ranking</a>
+    <a href="/" ><span>🌌</span>Site</a>
+  </nav>
+
   <section id="perfil" class="sec">
-    <p class="kicker">Área do Membro</p>
-    <h2>Minha <span class="grad">Órbita</span> 🛰️</h2>
+    <h2 class="app-h">🛰️ Meu perfil</h2>
     <div id="perfilBox"></div>
   </section>
 
   <section id="foguetes" class="sec">
-    <p class="kicker">Diário de bordo</p>
-    <h2>Ranking de <span class="grad">foguetes</span> 🚀</h2>
+    <h2 class="app-h">🏆 Ranking de foguetes</h2>
     <p class="sub">Faça check-in todo dia (no seu perfil, aqui em cima). A cada 7 dias seguidos, seu foguete decola.</p>
     <ol class="c-rank" id="rankList"></ol>
   </section>
 
   <section id="votacoes" class="sec">
-    <p class="kicker">A galera decide</p>
-    <h2><span class="grad">Votações</span> 🗳️</h2>
+    <h2 class="app-h">🗳️ Votações</h2>
     <p class="sub">Um voto por pessoa. Dá para trocar enquanto a votação estiver aberta.</p>
     <div class="c-polls" id="pollList"></div>
   </section>
 
   <section id="eventos" class="sec">
-    <p class="kicker">Agenda</p>
-    <h2>Próximos <span class="grad">eventos</span> 🎉</h2>
+    <h2 class="app-h">🎉 Próximos eventos</h2>
     <p class="sub">Confirme presença com "Eu vou!" e veja quem mais vai.</p>
     <div class="events" id="events"></div>
   </section>
 </main>
+
+<nav class="tabbar" aria-label="Navegação">
+  <a href="#perfil" class="on"><span>🏠</span>Início</a>
+  <a href="#eventos"><span>🎉</span>Eventos</a>
+  <a href="/bingo"><span>🎱</span>Bingo</a>
+  <a href="#votacoes"><span>🗳️</span>Votar</a>
+  <a href="#foguetes"><span>🏆</span>Ranking</a>
+</nav>
 
 <script src="data.js"></script>
 <script src="membro.js"></script>
