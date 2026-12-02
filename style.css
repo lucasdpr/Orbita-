@@ -857,3 +857,205 @@ body.app .btn.discord{background:linear-gradient(180deg,rgba(255,255,255,.28),rg
     box-shadow:0 0 0 3px #d9d5ee,0 0 0 4px rgba(0,0,0,.4),0 0 18px rgba(255,122,224,.7)}
 }
 @media (prefers-reduced-motion:reduce){.port-space,.port-emoji{animation:none}}
+
+/* =====================================================================
+   APP 2 — padrão premium (Apple/Linear): quase preto com brilhos sutis, Geist, ícones de traço fino,
+   cartões em "moldura dupla", layout em blocos, janela da nave minimalista. Sem emojis na interface.
+   ===================================================================== */
+body.app2{
+  --bg:#08070d; --ink:#f5f3fa; --ink2:#b9b4c9; --ink3:#7f7a92;
+  --hair:rgba(255,255,255,.08); --hair2:rgba(255,255,255,.14);
+  --glass:rgba(255,255,255,.035); --glass2:rgba(255,255,255,.06);
+  --acc:#c4a7ff; --acc2:#ff9bd2;
+  --ease:cubic-bezier(.32,.72,0,1);
+  --muted:var(--ink2); --text:var(--ink); --line:var(--hair); --surface:var(--glass);
+  font-family:'Geist',system-ui,sans-serif;letter-spacing:-.005em;color:var(--ink);
+  background:
+    radial-gradient(700px 480px at 12% -8%,rgba(140,92,255,.22),transparent 65%),
+    radial-gradient(620px 460px at 95% 4%,rgba(255,110,190,.14),transparent 65%),
+    var(--bg);
+}
+html:has(body.app2){background:#08070d}
+body.app2 h1,body.app2 h2,body.app2 h3{font-family:'Geist',system-ui,sans-serif;letter-spacing:-.03em}
+body.app2 .page-main{max-width:1080px;margin:0 auto;padding:112px 20px 140px}
+body.app2 .sec{padding:56px 0 0;max-width:none}
+body.app2 small,body.app2 .sub{color:var(--ink3)}
+
+/* faixa fina de ruído para tirar o "chapado" (fixa, não pesa no scroll) */
+body.app2::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:1;opacity:.035;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+/* etiqueta pequena acima dos títulos */
+body.app2 .eyebrow{display:inline-flex;align-items:center;gap:0;padding:4px 10px;border-radius:999px;border:1px solid var(--hair2);font:500 10px 'Geist Mono',monospace;letter-spacing:.18em;text-transform:uppercase;color:var(--ink2);background:var(--glass)}
+.sec-head{display:flex;flex-direction:column;align-items:flex-start;gap:12px;margin-bottom:22px}
+body.app2 .app-h{font-size:clamp(1.6rem,4vw,2.2rem);font-weight:600;margin:0}
+
+/* moldura dupla: placa de vidro dentro de uma moldura fina */
+.bz{display:block;padding:6px;border-radius:28px;background:rgba(255,255,255,.025);border:1px solid var(--hair);text-decoration:none;color:inherit;
+  transition:transform .6s var(--ease),border-color .4s var(--ease)}
+.bz-in{height:100%;border-radius:22px;padding:22px;background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.02));box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+a.bz:hover{transform:translateY(-2px);border-color:var(--hair2)}
+
+/* topo em blocos */
+.b-grid{display:grid;grid-template-columns:1.55fr 1fr .8fr;grid-template-rows:auto auto;gap:14px}
+.b-hello{grid-row:1/3}.b-streak{grid-row:1/3}
+.b-hello .bz-in{display:flex;flex-direction:column;justify-content:space-between;gap:28px;min-height:250px}
+.hello-row{display:flex;align-items:center;gap:18px}
+body.app2 .ah-av{width:64px;height:64px;font:600 1.4rem 'Geist',sans-serif;background:linear-gradient(135deg,#2a2440,#171424);box-shadow:0 0 0 1px var(--hair2);color:var(--ink)}
+.hello-sm{margin:0;color:var(--ink3);font-size:.95rem}
+.hello-name{margin:2px 0 6px;font-size:clamp(1.8rem,5vw,2.8rem);font-weight:600;line-height:1.05;word-break:break-word}
+.hello-meta{margin:0;color:var(--ink2);font-size:.9rem}
+.b-streak .bz-in{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center}
+.b-streak-txt{display:flex;flex-direction:column;align-items:center;gap:8px}.b-streak-txt p{margin:0;color:var(--ink2);font-size:.9rem}
+.b-stat .bz-in{display:flex;flex-direction:column;gap:4px;justify-content:flex-end;min-height:118px}
+.b-stat .ico{width:22px;height:22px;stroke:var(--acc);margin-bottom:auto}
+.b-stat b{font:600 2rem 'Geist',sans-serif;letter-spacing:-.03em}.b-stat span{color:var(--ink3);font-size:.82rem}
+
+/* janela da nave: anel fino de progresso (7 dias) com o céu ao fundo */
+.viewport{position:relative;width:148px;height:148px}
+.vring{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.vring circle{fill:none;stroke-width:3;stroke-linecap:round}
+.ring-bg{stroke:rgba(255,255,255,.09)}
+.ring-fg{stroke:url(#none);stroke:var(--acc);filter:drop-shadow(0 0 6px rgba(196,167,255,.6));transition:stroke-dasharray 1.2s var(--ease)}
+.vp-sky{position:absolute;inset:14px;border-radius:50%;overflow:hidden;
+  background:radial-gradient(1px 1px at 30% 35%,#fff,transparent),radial-gradient(1px 1px at 68% 28%,#fff,transparent),radial-gradient(1.2px 1.2px at 58% 70%,#fff,transparent),radial-gradient(1px 1px at 25% 72%,rgba(255,255,255,.7),transparent),
+    radial-gradient(circle at 70% 75%,rgba(255,110,190,.22),transparent 55%),radial-gradient(circle at 30% 25%,rgba(140,92,255,.30),transparent 60%),#0c0a14;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.08),inset 0 10px 24px rgba(0,0,0,.6)}
+.vp-sky::after{content:"";position:absolute;inset:0;border-radius:50%;background:linear-gradient(160deg,rgba(255,255,255,.14),transparent 38%)}
+.vp-num{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.vp-num b{font:600 2.6rem 'Geist',sans-serif;letter-spacing:-.04em;line-height:1}.vp-num small{color:var(--ink3);font-size:.78rem;margin-top:2px}
+
+/* instalar */
+body.app2 .install-card{margin-top:14px;padding:6px;background:rgba(255,255,255,.025);border:1px solid var(--hair);backdrop-filter:none}
+body.app2 .install-card .bz-in{display:flex;align-items:center;gap:14px;padding:14px 44px 14px 14px}
+body.app2 .install-card img{width:44px;height:44px;border-radius:12px}
+body.app2 .install-card b{font-weight:600}body.app2 .install-card p{color:var(--ink2);font-size:.85rem;margin:2px 0 0}
+
+/* ações: janelas da nave minimalistas */
+.actions{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-top:22px}
+.actions a{display:flex;flex-direction:column;align-items:center;gap:10px;color:var(--ink2);font-size:.8rem;font-weight:500;text-decoration:none;padding:6px 0;transition:color .4s var(--ease)}
+.win{position:relative;width:58px;height:58px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(circle at 50% 120%,rgba(140,92,255,.35),transparent 60%),#0f0d17;
+  border:1px solid var(--hair2);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 0 0 4px rgba(255,255,255,.025);
+  transition:transform .6s var(--ease),box-shadow .5s var(--ease),border-color .5s var(--ease)}
+.win::after{content:"";position:absolute;inset:3px;border-radius:50%;background:linear-gradient(160deg,rgba(255,255,255,.16),transparent 40%);pointer-events:none}
+.win svg{width:22px;height:22px;fill:none;stroke:var(--ink);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+.actions a:hover{color:var(--ink)}
+.actions a:hover .win{transform:translateY(-3px);border-color:rgba(196,167,255,.5);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 0 0 4px rgba(196,167,255,.08),0 10px 30px rgba(140,92,255,.25)}
+.actions a:active .win{transform:scale(.96)}
+svg.ico,.b-stat svg{fill:none;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+
+/* botões: pílula clara (principal) e vidro (secundário) */
+body.app2 .btn,body.app2 .pill{display:inline-flex;align-items:center;gap:10px;border-radius:999px;padding:11px 14px 11px 20px;font:500 .92rem 'Geist',sans-serif;letter-spacing:-.01em;
+  color:#0b0a12!important;background:#f5f3fa!important;border:0!important;box-shadow:0 1px 0 rgba(255,255,255,.6) inset,0 8px 24px rgba(0,0,0,.35)!important;text-shadow:none;transition:transform .5s var(--ease),box-shadow .5s var(--ease)}
+body.app2 .btn::after{display:none}
+body.app2 .btn:active,body.app2 .pill:active{transform:scale(.98)}
+body.app2 .btn.small{padding:9px 16px;font-size:.85rem}
+body.app2 .ghost-btn,body.app2 .c-tools .btn,body.app2 .ev-go:not(.on){color:var(--ink)!important;background:var(--glass2)!important;box-shadow:inset 0 0 0 1px var(--hair2)!important}
+body.app2 .btn.discord{color:#fff!important;background:#5865F2!important}
+.pill-ic{display:inline-flex;width:26px;height:26px;border-radius:50%;align-items:center;justify-content:center;background:rgba(11,10,18,.08);transition:transform .5s var(--ease)}
+.pill-ic svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.8}
+.pill:hover .pill-ic{transform:translate(2px,-1px) scale(1.05)}
+
+/* conteúdo vindo do perfil (conta.js) no padrão novo */
+body.app2 .card,body.app2 .c-profile{background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.02));border:1px solid var(--hair);border-radius:24px;box-shadow:inset 0 1px 0 rgba(255,255,255,.07);backdrop-filter:none}
+body.app2 .c-profile{padding:22px}
+body.app2 .c-av.lg{width:64px;height:64px;box-shadow:0 0 0 1px var(--hair2)}
+body.app2 .lvl,body.app2 .days{font:500 .72rem 'Geist Mono',monospace;letter-spacing:.02em;color:var(--ink2);background:var(--glass);border:1px solid var(--hair2);border-radius:999px;padding:4px 10px}
+body.app2 .c-roles span{background:var(--glass);border:1px solid var(--hair2);color:var(--ink2);font-size:.8rem}
+body.app2 .c-fuel,body.app2 .c-bday{background:rgba(255,255,255,.025);border:1px solid var(--hair);border-radius:20px;backdrop-filter:none}
+body.app2 .c-fuel{border-color:rgba(196,167,255,.22)}
+body.app2 .c-fuel-top span{font:500 .75rem 'Geist Mono',monospace;color:var(--acc)}
+body.app2 .c-tank i{height:6px;border-radius:999px;background:rgba(255,255,255,.08);border:0}
+body.app2 .c-tank i.on{background:linear-gradient(90deg,var(--acc),var(--acc2));box-shadow:0 0 10px rgba(196,167,255,.5)}
+body.app2 .c-rocket{font-size:1.1rem;filter:grayscale(.2)}
+body.app2 .c-switch{background:var(--glass);border-color:var(--hair2);color:var(--ink2)}
+body.app2 .c-form select,body.app2 .c-form input{background:#0f0d17;border-color:var(--hair2);border-radius:12px}
+body.app2 .c-rank li{background:rgba(255,255,255,.025);border:1px solid var(--hair);border-radius:16px;backdrop-filter:none}
+body.app2 .c-rank li.hot{border-color:rgba(255,155,210,.35);box-shadow:none}
+body.app2 .c-rank .rk,body.app2 .c-rank .st{font-family:'Geist Mono',monospace}
+body.app2 .c-poll,body.app2 .ev{background:rgba(255,255,255,.03);border:1px solid var(--hair);border-radius:22px;backdrop-filter:none;box-shadow:none}
+body.app2 .c-opt{background:rgba(255,255,255,.03);border-color:var(--hair2);border-radius:12px}
+body.app2 .c-opt i{background:linear-gradient(90deg,rgba(196,167,255,.35),rgba(255,155,210,.25))}
+body.app2 .c-opt.mine{border-color:rgba(196,167,255,.6)}
+body.app2 .ev .tag{font:500 10px 'Geist Mono',monospace;letter-spacing:.15em;background:var(--glass);border:1px solid var(--hair2);color:var(--ink2)}
+
+/* barra de navegação: ilha de vidro com ícones de traço */
+body.app2 .tabbar{display:none}
+@media (max-width:900px){
+  body.app2 .app-nav{display:none}
+  body.app2 .page-main{padding:22px 16px 130px}
+  body.app2 .tabbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));width:min(420px,calc(100% - 28px));z-index:900;display:grid;grid-template-columns:repeat(5,1fr);padding:6px;border-radius:999px;
+    background:rgba(16,14,24,.72);border:1px solid var(--hair2);backdrop-filter:blur(24px) saturate(1.4);-webkit-backdrop-filter:blur(24px) saturate(1.4);box-shadow:0 20px 50px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.08)}
+  body.app2 .tabbar a{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 0 6px;border-radius:999px;color:var(--ink3);font:500 10px 'Geist',sans-serif;text-decoration:none;transition:color .4s var(--ease),background .4s var(--ease)}
+  body.app2 .tabbar svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+  body.app2 .tabbar a.on{color:var(--ink);background:rgba(255,255,255,.09)}
+  body.app2 .tabbar a.on span{display:inline;width:auto;height:auto;margin:0;background:none;box-shadow:none}
+}
+/* ilha de navegação no PC */
+@media (min-width:901px){body.app2 .app-nav{top:20px;left:50%;right:auto;transform:translateX(-50%);width:max-content;padding:8px 10px 8px 22px;border-radius:999px;background:rgba(16,14,24,.6);border:1px solid var(--hair2);backdrop-filter:blur(24px)}
+  body.app2 .app-nav #menu a{font:500 .88rem 'Geist',sans-serif;color:var(--ink2)}}
+
+/* celular: blocos em coluna */
+@media (max-width:760px){
+  .b-grid{grid-template-columns:1fr 1fr}
+  .b-hello{grid-column:1/3;grid-row:auto}.b-hello .bz-in{min-height:0}
+  .b-streak{grid-column:1/3;grid-row:auto}.b-streak .bz-in{flex-direction:row;justify-content:flex-start;gap:20px;text-align:left}.b-streak-txt{align-items:flex-start}
+  .viewport{width:116px;height:116px}.vp-num b{font-size:2.1rem}
+  .actions{grid-template-columns:repeat(6,74px);overflow-x:auto;scrollbar-width:none;margin-left:-16px;margin-right:-16px;padding:0 16px}
+  .actions::-webkit-scrollbar{display:none}
+}
+
+/* entrada suave (só transform/opacity) */
+@media (prefers-reduced-motion:no-preference){
+  body.app2 .bz,body.app2 .actions a{animation:rise .9s var(--ease) both}
+  body.app2 .b-streak{animation-delay:.06s}body.app2 .b-stat{animation-delay:.12s}body.app2 .install-card{animation-delay:.16s}
+  body.app2 .actions a:nth-child(n){animation-delay:calc(.18s + .04s * var(--n,0))}
+  @keyframes rise{from{opacity:0;transform:translateY(18px)}}
+}
+
+/* acabamentos app2 */
+body.app2 .eyebrow{align-self:flex-start;width:auto}
+body.app2 .eyebrow::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--acc);margin-right:8px;box-shadow:0 0 8px var(--acc);animation:none}
+body.app2 .kicker::before{display:none}
+@media (max-width:900px){body.app2 .tabbar a span{font-size:10px!important;line-height:1.2}}
+@media (min-width:901px){body.app2 .app-nav{left:0!important;right:0!important;transform:none!important;margin:0 auto;width:max-content!important}}
+body.app2 .install-card{width:auto!important;max-width:none!important;margin-left:0!important;margin-right:0!important}
+body.app2 .b-grid{max-width:none}
+@media (min-width:901px){body.app2 .app-nav{left:50%!important;right:auto!important;transform:translateX(-50%)!important;margin:0!important}}
+body.app2 .brand{font:600 1.05rem 'Geist',sans-serif!important;letter-spacing:-.02em;color:var(--ink)!important;text-shadow:none!important;display:inline-flex;align-items:center;gap:8px;margin-right:14px}
+body.app2 .brand::before{content:"";width:9px;height:9px;border-radius:50%;background:linear-gradient(135deg,var(--acc),var(--acc2));box-shadow:0 0 12px rgba(196,167,255,.7)}
+@media (min-width:901px){body.app2 header.app-nav{position:fixed!important;inset:20px 0 auto 0!important;margin:0 auto!important;width:max-content!important;max-width:calc(100% - 40px)!important;transform:none!important}}
+@media (min-width:901px){body.app2 header.app-nav{translate:none!important}}
+
+/* ---------- app2: mais cor, com classe ---------- */
+body.app2{background:
+  radial-gradient(760px 520px at 8% -6%,rgba(140,92,255,.42),transparent 64%),
+  radial-gradient(680px 500px at 100% 2%,rgba(255,92,180,.30),transparent 62%),
+  radial-gradient(820px 600px at 60% 105%,rgba(56,189,248,.22),transparent 64%),
+  #0a0812}
+/* cartão de boas-vindas com aurora por dentro */
+.b-hello .bz-in{position:relative;overflow:hidden;background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02))}
+.b-hello .bz-in::before{content:"";position:absolute;inset:-40% -20% auto auto;width:120%;height:140%;pointer-events:none;
+  background:radial-gradient(closest-side at 70% 40%,rgba(255,110,190,.45),transparent 70%),radial-gradient(closest-side at 35% 60%,rgba(140,92,255,.55),transparent 70%),radial-gradient(closest-side at 85% 85%,rgba(56,189,248,.35),transparent 70%);
+  filter:blur(26px);opacity:.9}
+.b-hello .bz-in>*{position:relative}
+body.app2 .ah-av{background:linear-gradient(135deg,#a77bff,#ff7ac8);box-shadow:0 0 0 2px rgba(255,255,255,.25),0 8px 30px rgba(167,123,255,.45);color:#fff}
+/* anel em degradê */
+.ring-fg{stroke:url(#rg)!important;filter:drop-shadow(0 0 8px rgba(255,122,200,.55))}
+.b-streak .bz-in{background:radial-gradient(120% 90% at 50% 0%,rgba(167,123,255,.20),transparent 60%),linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.02))}
+/* números com ícone colorido */
+.b-stat .ico{width:38px;height:38px;padding:9px;border-radius:12px;box-sizing:border-box}
+.s-pink .ico{stroke:#ffd1ea;background:linear-gradient(135deg,rgba(255,122,200,.55),rgba(167,123,255,.35));box-shadow:0 6px 20px rgba(255,122,200,.35)}
+.s-amber .ico{stroke:#fff1cc;background:linear-gradient(135deg,rgba(255,196,92,.6),rgba(255,122,92,.35));box-shadow:0 6px 20px rgba(255,170,80,.3)}
+.s-pink .bz-in{background:linear-gradient(180deg,rgba(255,122,200,.10),rgba(255,255,255,.02))}
+.s-amber .bz-in{background:linear-gradient(180deg,rgba(255,196,92,.09),rgba(255,255,255,.02))}
+/* janelas com a cor de cada atalho (o "céu" visto pela janela) */
+.win{--h1:#a77bff;--h2:#5b3bd1;background:radial-gradient(circle at 50% 115%,var(--h1),transparent 62%),radial-gradient(circle at 50% 50%,#15111f,#0d0a15);border-color:color-mix(in srgb,var(--h1) 45%,transparent)}
+.win svg{stroke:#fff}
+.c-or{--h1:#ff8a4c}.c-vi{--h1:#b17bff}.c-cy{--h1:#38d6f5}.c-gr{--h1:#3ee08f}.c-ye{--h1:#ffcc4d}.c-bl{--h1:#5b8cff}
+.actions a:hover .win{border-color:var(--h1);box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 0 0 4px color-mix(in srgb,var(--h1) 15%,transparent),0 10px 30px color-mix(in srgb,var(--h1) 40%,transparent)}
+/* botão principal com toque de cor */
+body.app2 .c-fuel .btn:not(.ghost-btn){background:linear-gradient(135deg,#fff 0%,#f3e8ff 60%,#ffe4f3 100%)!important}
+body.app2 .c-fuel{background:radial-gradient(120% 120% at 0% 0%,rgba(167,123,255,.16),transparent 55%),radial-gradient(120% 120% at 100% 100%,rgba(255,122,200,.12),transparent 55%),rgba(255,255,255,.025)}
+body.app2 .tabbar a.on{background:linear-gradient(135deg,rgba(167,123,255,.35),rgba(255,122,200,.25))}
