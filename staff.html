@@ -78,8 +78,26 @@
       <div class="c-polls" id="pollList" style="margin-top:18px"></div>
     </section>
   </div>
+  <section class="sec" id="xp">
+    <div class="sec-head"><span class="eyebrow">Para dar XP</span><h2 class="app-h">🎯 Missão do dia</h2></div>
+    <div class="card"><p id="xpMission" class="sub">Carregando…</p><input type="date" id="xpDay"><ul id="xpList" class="d-list"></ul></div>
+  </section>
 </main>
 
 <script src="staff.js"></script>
+<script>
+(() => { // quem cumpriu a missão (para a staff dar XP no servidor)
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const load = d => fetch('/api/daily?a=staff' + (d ? '&day=' + d : '')).then(r => r.json()).then(r => {
+    if (!r.ok) { document.getElementById('xpMission').textContent = r.error || 'Sem acesso.'; return; }
+    document.getElementById('xpDay').value = r.day;
+    const done = r.people.filter(p => p.today);
+    document.getElementById('xpMission').innerHTML = `Missão de ${esc(r.day.split('-').reverse().join('/'))}: <b>${esc(r.mission)}</b> · ${done.length} cumpriram`;
+    document.getElementById('xpList').innerHTML = done.map(p => `<li>${esc(p.name)} <small>(${p.week}× na semana)</small></li>`).join('') || '<li>Ninguém ainda.</li>';
+  }).catch(() => {});
+  document.getElementById('xpDay').onchange = e => load(e.target.value);
+  load();
+})();
+</script>
 </body>
 </html>
