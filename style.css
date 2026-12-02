@@ -711,3 +711,4 @@ body.page{min-height:100vh;background:radial-gradient(1200px 700px at 10% -10%,#
 .icon-notice img{width:56px;height:56px;border-radius:14px;flex:none}
 .icon-notice p{margin:6px 0 10px;font-size:.88rem;color:var(--muted);line-height:1.45}
 .icon-notice p b{color:var(--text)}
+.c-pushmsg{width:100%;color:var(--muted);font-size:.82rem}

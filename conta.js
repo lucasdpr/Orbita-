@@ -39,6 +39,8 @@
         <button class="btn small" id="myCard">🪪 Baixar meu cartão</button>
         ${p.game ? `<label class="c-switch"><input type="checkbox" id="remindT"${p.game.remind ? ' checked' : ''}><span>🔔 Lembrete diário do check-in (DM às ~20h)</span></label>` : ''}
         <button class="btn small" id="installBtn" hidden>📲 Instalar o app da Órbita</button>
+        <button class="btn small" id="pushBtn" hidden>🔔 Ativar notificações</button>
+        <small id="pushMsg" class="c-pushmsg"></small>
       </div>
       <div class="c-bday"><b>🎂 Meu aniversário</b>${b ? `<p>${b.d} de ${esc(b.monthName)} · ${b.days === 0 ? '🎉 é hoje!' : b.days === 1 ? 'amanhã!' : `faltam ${b.days} dias`}</p>` : '<p>Ainda não cadastrado.</p>'}
         <form id="bdForm" class="c-form"><select id="bdD" aria-label="Dia">${Array.from({ length: 31 }, (_, i) => `<option${b && b.d === i + 1 ? ' selected' : ''}>${i + 1}</option>`).join('')}</select><select id="bdM" aria-label="Mês">${MONTHS.map((m, i) => `<option value="${i + 1}"${b && b.m === i + 1 ? ' selected' : ''}>${m}</option>`).join('')}</select><button class="btn small">${b ? 'Alterar' : 'Salvar'}</button></form><small id="bdMsg">Só dia e mês. No dia, a Órbita inteira te dá parabéns. 🎉</small></div>
@@ -91,6 +93,38 @@
     if (e.target.id !== 'remindT') return;
     const r = await api('remind', { on: e.target.checked });
     if (!r.ok) { e.target.checked = !e.target.checked; alert(r.error || 'Não deu certo.'); }
+  });
+
+  // ---------- notificações no celular ----------
+  const pushOK = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+  const b64 = s => { const p = '='.repeat((4 - s.length % 4) % 4), r = atob((s + p).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from([...r].map(c => c.charCodeAt(0))); };
+  async function pushState() {
+    const btn = $('#pushBtn'), msg = $('#pushMsg'); if (!btn) return;
+    const ios = /iphone|ipad|ipod/i.test(navigator.userAgent), standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+    if (!pushOK()) { if (ios && !standalone) msg.textContent = '📲 No iPhone, as notificações funcionam com o app instalado (Compartilhar → Adicionar à Tela de Início).'; return; }
+    btn.hidden = false;
+    const reg = await navigator.serviceWorker.ready, sub = await reg.pushManager.getSubscription();
+    btn.textContent = sub ? '🔕 Desativar notificações' : '🔔 Ativar notificações';
+    btn.dataset.on = sub ? '1' : '';
+    if (Notification.permission === 'denied') { msg.textContent = 'As notificações estão bloqueadas nas configurações do navegador/celular.'; }
+  }
+  document.addEventListener('click', async e => {
+    const btn = e.target.closest('#pushBtn'); if (!btn) return;
+    btn.disabled = true; const msg = $('#pushMsg');
+    try {
+      const reg = await navigator.serviceWorker.ready; let sub = await reg.pushManager.getSubscription();
+      if (btn.dataset.on) { if (sub) { await api('push_unsub', { endpoint: sub.endpoint }); await sub.unsubscribe(); } msg.textContent = 'Notificações desativadas.'; }
+      else {
+        if (await Notification.requestPermission() !== 'granted') { msg.textContent = 'Você não permitiu as notificações.'; }
+        else {
+          const k = await api('push_key'); if (!k.key) throw new Error('sem chave');
+          sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64(k.key) });
+          const r = await api('push_sub', { sub: sub.toJSON() });
+          msg.textContent = r.ok ? '✅ Pronto! Você vai receber as novidades da Órbita.' : '❌ ' + (r.error || 'Não deu certo.');
+        }
+      }
+    } catch (err) { msg.textContent = '❌ Não deu para ativar as notificações neste aparelho.'; }
+    btn.disabled = false; pushState();
   });
 
   // ---------- ranking de foguetes ----------
@@ -188,6 +222,6 @@
     if (/[?&]login=erro/.test(location.search)) setTimeout(() => alert('O login com o Discord não deu certo. Tente de novo.'), 300);
     const j = await api('me');
     ME = j.user || null; PROFILE = j.profile || null;
-    renderNav(); renderProfile(); renderPolls(); setupPollForm(); loadRsvp(); renderRank();
+    renderNav(); renderProfile(); renderPolls(); setupPollForm(); loadRsvp(); renderRank(); pushState();
   })();
 })();
