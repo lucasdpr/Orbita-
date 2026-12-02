@@ -1059,3 +1059,119 @@ body.app2 .ah-av{background:linear-gradient(135deg,#a77bff,#ff7ac8);box-shadow:0
 body.app2 .c-fuel .btn:not(.ghost-btn){background:linear-gradient(135deg,#fff 0%,#f3e8ff 60%,#ffe4f3 100%)!important}
 body.app2 .c-fuel{background:radial-gradient(120% 120% at 0% 0%,rgba(167,123,255,.16),transparent 55%),radial-gradient(120% 120% at 100% 100%,rgba(255,122,200,.12),transparent 55%),rgba(255,255,255,.025)}
 body.app2 .tabbar a.on{background:linear-gradient(135deg,rgba(167,123,255,.35),rgba(255,122,200,.25))}
+
+/* =====================================================================
+   APP 3 — GAME / SCI-FI NEON (HUD de nave): Orbitron + Chakra Petch, painéis chanfrados com borda neon
+   ciano/rosa, grade de radar, scanlines, radar da sequência, botões hexagonais.
+   ===================================================================== */
+body.app3{
+  --cy:#22e6ff; --mg:#ff3fb4; --vi:#8b5cff; --ink:#e9f7ff; --ink2:#9fb8d6; --ink3:#6a7f9c;
+  --cut:14px; --chamfer:polygon(var(--cut) 0,100% 0,100% calc(100% - var(--cut)),calc(100% - var(--cut)) 100%,0 100%,0 var(--cut));
+  --acc:var(--cy); --acc2:var(--mg);
+  font-family:'Chakra Petch','Geist',sans-serif;color:var(--ink);
+  background:
+    radial-gradient(700px 480px at 10% -6%,rgba(34,230,255,.18),transparent 62%),
+    radial-gradient(640px 460px at 100% 0%,rgba(255,63,180,.18),transparent 62%),
+    radial-gradient(800px 600px at 50% 110%,rgba(139,92,255,.22),transparent 62%),
+    linear-gradient(rgba(34,230,255,.045) 1px,transparent 1px) 0 0/34px 34px,
+    linear-gradient(90deg,rgba(34,230,255,.045) 1px,transparent 1px) 0 0/34px 34px,
+    #05060f;
+}
+html:has(body.app3){background:#05060f}
+body.app3 h1,body.app3 h2,body.app3 h3,body.app3 .app-h{font-family:'Orbitron','Chakra Petch',sans-serif;letter-spacing:.02em;text-transform:uppercase}
+body.app3 .app-h{font-size:clamp(1.15rem,3.6vw,1.6rem);font-weight:700;text-shadow:0 0 18px rgba(34,230,255,.35)}
+/* scanlines no lugar do ruído */
+body.app3::after{opacity:1;background:repeating-linear-gradient(180deg,rgba(255,255,255,.025) 0 1px,transparent 1px 3px);mix-blend-mode:overlay}
+
+/* etiqueta HUD */
+body.app3 .eyebrow{border:0;border-left:2px solid var(--cy);border-radius:0;background:linear-gradient(90deg,rgba(34,230,255,.14),transparent);padding:4px 12px 4px 10px;font:600 10px 'Orbitron',sans-serif;letter-spacing:.22em;color:var(--cy)}
+body.app3 .eyebrow::before{content:"//";width:auto;height:auto;background:none;box-shadow:none;margin-right:8px;color:var(--mg);border-radius:0}
+
+/* painéis chanfrados com borda neon (borda = camada de fora em degradê) */
+body.app3 .bz{position:relative;padding:1px;border:0;border-radius:0;clip-path:var(--chamfer);
+  background:linear-gradient(135deg,rgba(34,230,255,.75),rgba(139,92,255,.35) 45%,rgba(255,63,180,.7));filter:drop-shadow(0 0 14px rgba(34,230,255,.12))}
+body.app3 .bz-in{border-radius:0;clip-path:var(--chamfer);background:linear-gradient(180deg,rgba(12,18,38,.96),rgba(7,9,22,.97));box-shadow:none}
+body.app3 .bz-in::after{content:"";position:absolute;pointer-events:none;inset:0;background:
+  linear-gradient(var(--cy),var(--cy)) top right/26px 2px no-repeat,linear-gradient(var(--cy),var(--cy)) top right/2px 26px no-repeat,
+  linear-gradient(var(--mg),var(--mg)) bottom left/26px 2px no-repeat,linear-gradient(var(--mg),var(--mg)) bottom left/2px 26px no-repeat;opacity:.9}
+body.app3 .bz-in{position:relative}
+body.app3 a.bz:hover{transform:translateY(-2px);filter:drop-shadow(0 0 20px rgba(34,230,255,.3))}
+
+/* boas-vindas */
+body.app3 .b-hello .bz-in::before{background:radial-gradient(closest-side at 75% 30%,rgba(255,63,180,.35),transparent 70%),radial-gradient(closest-side at 30% 70%,rgba(34,230,255,.30),transparent 70%);filter:blur(30px);opacity:.8}
+body.app3 .hello-sm{font:600 .75rem 'Orbitron',sans-serif;letter-spacing:.2em;text-transform:uppercase;color:var(--cy)}
+body.app3 .hello-name{font-family:'Chakra Petch',sans-serif;text-transform:none;letter-spacing:0;font-weight:700;text-shadow:0 0 22px rgba(34,230,255,.45),0 0 2px rgba(255,255,255,.6)}
+body.app3 .hello-meta{color:var(--ink2);font-family:'Chakra Petch',sans-serif}
+body.app3 .ah-av{border-radius:0;clip-path:polygon(25% 3%,75% 3%,100% 50%,75% 97%,25% 97%,0 50%);width:70px;height:70px;
+  background:linear-gradient(135deg,var(--cy),var(--vi) 50%,var(--mg));box-shadow:none;color:#05060f;font:800 1.4rem 'Orbitron',sans-serif}
+body.app3 .ah-av img{clip-path:inherit}
+
+/* radar da sequência */
+body.app3 .b-streak .bz-in{background:radial-gradient(90% 80% at 50% 10%,rgba(34,230,255,.14),transparent 60%),linear-gradient(180deg,rgba(12,18,38,.96),rgba(7,9,22,.97))}
+body.app3 .vring circle{stroke-width:4}
+body.app3 .ring-bg{stroke:rgba(34,230,255,.16)}
+body.app3 .ring-fg{stroke-linecap:butt;filter:drop-shadow(0 0 6px rgba(34,230,255,.8)) drop-shadow(0 0 12px rgba(255,63,180,.4))}
+body.app3 .vp-sky{background:radial-gradient(circle,rgba(34,230,255,.10) 0 1px,transparent 1px) 0 0/12px 12px,radial-gradient(circle at 50% 50%,#0c1a33,#050814 72%);
+  box-shadow:inset 0 0 0 1px rgba(34,230,255,.35),inset 0 0 24px rgba(34,230,255,.18)}
+body.app3 .vp-sky::after{background:repeating-radial-gradient(circle,transparent 0 13px,rgba(34,230,255,.14) 13px 14px)}
+.sweep{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,rgba(34,230,255,.45),rgba(34,230,255,0) 60deg,transparent 360deg);animation:sweep 3.2s linear infinite;mix-blend-mode:screen}
+@keyframes sweep{to{transform:rotate(360deg)}}
+body.app3 .vp-num b{font-family:'Orbitron',sans-serif;font-weight:800;color:#fff;text-shadow:0 0 14px rgba(34,230,255,.9)}
+body.app3 .vp-num small{font:600 .62rem 'Orbitron',sans-serif;letter-spacing:.25em;text-transform:uppercase;color:var(--cy)}
+body.app3 .b-streak-txt p{color:var(--ink2)}
+
+/* leituras (foguetes / recorde) */
+body.app3 .b-stat b{font-family:'Orbitron',sans-serif;font-weight:800;font-size:2.1rem;color:#fff}
+body.app3 .s-pink b{text-shadow:0 0 16px rgba(255,63,180,.8)}body.app3 .s-amber b{text-shadow:0 0 16px rgba(34,230,255,.8)}
+body.app3 .b-stat span{font:600 .62rem 'Orbitron',sans-serif;letter-spacing:.22em;text-transform:uppercase;color:var(--ink2)}
+body.app3 .b-stat .ico{border-radius:0;clip-path:var(--chamfer);--cut:7px;box-shadow:none}
+body.app3 .s-pink .ico{background:linear-gradient(135deg,rgba(255,63,180,.55),rgba(139,92,255,.3));stroke:#ffe1f2}
+body.app3 .s-amber .ico{background:linear-gradient(135deg,rgba(34,230,255,.5),rgba(139,92,255,.3));stroke:#dcfbff}
+body.app3 .s-pink .bz-in,body.app3 .s-amber .bz-in{background:linear-gradient(180deg,rgba(12,18,38,.96),rgba(7,9,22,.97))}
+
+/* atalhos hexagonais */
+body.app3 .actions a{font:600 .66rem 'Orbitron',sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--ink2)}
+body.app3 .win{width:62px;height:62px;border:0;border-radius:0;box-shadow:none;clip-path:polygon(25% 4%,75% 4%,100% 50%,75% 96%,25% 96%,0 50%);
+  background:linear-gradient(135deg,var(--h1),color-mix(in srgb,var(--h1) 30%,#05060f));padding:0}
+body.app3 .win::after{inset:2px;border-radius:0;clip-path:inherit;background:radial-gradient(circle at 50% 120%,color-mix(in srgb,var(--h1) 55%,transparent),transparent 65%),#070a18}
+body.app3 .win svg{position:relative;z-index:1;stroke:var(--h1);filter:drop-shadow(0 0 6px var(--h1))}
+body.app3 .c-or{--h1:#ff8a3d}body.app3 .c-vi{--h1:#a97bff}body.app3 .c-cy{--h1:#22e6ff}body.app3 .c-gr{--h1:#39ff9c}body.app3 .c-ye{--h1:#ffd23f}body.app3 .c-bl{--h1:#ff3fb4}
+body.app3 .actions a:hover .win{transform:translateY(-3px) scale(1.04);filter:drop-shadow(0 0 14px var(--h1));box-shadow:none}
+body.app3 .actions a:hover{color:#fff}
+
+/* botões neon chanfrados */
+body.app3 .btn,body.app3 .pill{border-radius:0!important;clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px);
+  font:700 .74rem 'Orbitron',sans-serif!important;letter-spacing:.14em;text-transform:uppercase;padding:13px 20px!important;
+  color:#05060f!important;background:linear-gradient(90deg,var(--cy),#7ad7ff 45%,var(--mg))!important;box-shadow:none!important;filter:drop-shadow(0 0 10px rgba(34,230,255,.45))}
+body.app3 .ghost-btn,body.app3 .c-tools .btn,body.app3 .ev-go:not(.on){color:var(--cy)!important;background:linear-gradient(180deg,rgba(34,230,255,.14),rgba(34,230,255,.04))!important;box-shadow:inset 0 0 0 1px rgba(34,230,255,.55)!important;filter:none}
+body.app3 .btn.discord{color:#fff!important;background:#5865F2!important;filter:drop-shadow(0 0 10px rgba(88,101,242,.5))}
+body.app3 .c-fuel .btn:not(.ghost-btn){background:linear-gradient(90deg,var(--cy),#7ad7ff 45%,var(--mg))!important}
+
+/* conteúdo do perfil no estilo HUD */
+body.app3 .card,body.app3 .c-profile,body.app3 .c-poll,body.app3 .ev,body.app3 .c-fuel,body.app3 .c-bday,body.app3 .c-rank li{border-radius:0;clip-path:var(--chamfer);border:1px solid rgba(34,230,255,.28);background:linear-gradient(180deg,rgba(12,18,38,.92),rgba(7,9,22,.95))}
+body.app3 .c-fuel{border-color:rgba(255,63,180,.45)}
+body.app3 .c-fuel-top b,body.app3 .c-bday>b{font:700 .8rem 'Orbitron',sans-serif;letter-spacing:.12em;text-transform:uppercase}
+body.app3 .c-fuel-top span{font:600 .7rem 'Orbitron',sans-serif;color:var(--mg)}
+body.app3 .c-tank i{height:8px;border-radius:0;clip-path:polygon(4px 0,100% 0,calc(100% - 4px) 100%,0 100%);background:rgba(34,230,255,.12)}
+body.app3 .c-tank i.on{background:linear-gradient(90deg,var(--cy),var(--mg));box-shadow:0 0 10px rgba(34,230,255,.7)}
+body.app3 .lvl,body.app3 .days,body.app3 .c-roles span{border-radius:0;clip-path:polygon(6px 0,100% 0,calc(100% - 6px) 100%,0 100%);border:0;background:rgba(34,230,255,.12);color:#bdf4ff;font:600 .68rem 'Chakra Petch',sans-serif;padding:5px 12px}
+body.app3 .c-av.lg{border-radius:0;clip-path:polygon(25% 3%,75% 3%,100% 50%,75% 97%,25% 97%,0 50%);box-shadow:none}
+body.app3 .c-rank .rk,body.app3 .c-rank .st{font-family:'Orbitron',sans-serif;font-size:.8rem}
+body.app3 .c-opt{border-radius:0;clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%);border:0;background:rgba(34,230,255,.07)}
+body.app3 .c-opt i{background:linear-gradient(90deg,rgba(34,230,255,.45),rgba(255,63,180,.35))}
+body.app3 .c-form select,body.app3 .c-form input{border-radius:0;border-color:rgba(34,230,255,.35);background:#070a18;color:var(--ink)}
+body.app3 .install-card .bz-in{background:linear-gradient(90deg,rgba(34,230,255,.10),rgba(7,9,22,.96) 40%)}
+
+/* barra HUD */
+@media (max-width:900px){
+  body.app3 .tabbar{border-radius:0;clip-path:var(--chamfer);background:rgba(5,8,20,.88);border:1px solid rgba(34,230,255,.35);box-shadow:0 0 24px rgba(34,230,255,.18)}
+  body.app3 .tabbar a{border-radius:0;font:600 9px 'Orbitron',sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--ink3)}
+  body.app3 .tabbar a.on{background:linear-gradient(180deg,transparent,rgba(34,230,255,.18));color:var(--cy);box-shadow:inset 0 -2px 0 var(--cy)}
+  body.app3 .tabbar a.on svg{filter:drop-shadow(0 0 6px var(--cy))}
+}
+@media (min-width:901px){body.app3 header.app-nav{border-radius:0;clip-path:var(--chamfer);background:rgba(5,8,20,.82);border:1px solid rgba(34,230,255,.35)}
+  body.app3 .app-nav #menu a{font:600 .74rem 'Orbitron',sans-serif;letter-spacing:.1em;text-transform:uppercase;border-radius:0}}
+body.app3 .brand{font:800 1rem 'Orbitron',sans-serif!important;letter-spacing:.12em;text-transform:uppercase}
+body.app3 .brand::before{border-radius:0;transform:rotate(45deg);background:linear-gradient(135deg,var(--cy),var(--mg));box-shadow:0 0 12px var(--cy)}
+@media (prefers-reduced-motion:reduce){.sweep{animation:none}}
+@media (max-width:520px){body.app3 .btn{letter-spacing:.06em;font-size:.66rem!important;padding:12px 14px!important}}
