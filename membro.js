@@ -18,7 +18,7 @@
   fetch('/api/site?a=me').then(r => r.json()).then(j => {
     const u = j.user, p = j.profile || {};
     if (p.staff) { $('#staffLink').hidden = false; $('#staffSwitch').hidden = false; }
-    if (!u) { $('#ahHello').textContent = 'Bem-vinde à'; $('#ahName').textContent = 'Órbita'; $('#ahMeta').textContent = 'Entre com o Discord para começar'; $('#ahAv').textContent = 'Ó'; return; }
+    if (!u) { $('#ahHello').textContent = 'Bem-vinde à'; $('#ahName').textContent = 'Órbita'; $('#ahMeta').textContent = 'Entre com o Discord para começar'; $('#ahAv').innerHTML = '<img src="/assets/icon-192.png?v=2" alt="Órbita">'; return; }
     const h = +new Intl.DateTimeFormat('en-US', { hour: 'numeric', hour12: false, timeZone: 'America/Sao_Paulo' }).format(new Date());
     $('#ahHello').textContent = h < 12 ? 'Bom dia,' : h < 18 ? 'Boa tarde,' : 'Boa noite,';
     $('#ahName').textContent = u.name;

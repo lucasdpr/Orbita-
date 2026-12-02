@@ -1218,3 +1218,5 @@ body.app3:not(.app2) .brand{color:#22e6ff!important;text-shadow:0 0 12px rgba(34
 .staff-switch .ss-go{margin-left:auto;width:34px;height:34px;display:grid;place-items:center;border-radius:50%;background:rgba(255,255,255,.08)}
 /* celular: atalhos em 3×2 (todos visíveis, inclusive "Site") em vez de rolar para o lado */
 @media (max-width:900px){body.app2 .actions{grid-template-columns:repeat(3,1fr);overflow:visible;margin-left:0;margin-right:0;padding:0;row-gap:16px}}
+/* marca do app: ícone da Órbita (vaquinha) no lugar da bolinha */
+body.app3 .brand::before{content:"";width:26px;height:26px;border-radius:8px;transform:none;background:url(/assets/icon-192.png?v=2) center/cover;box-shadow:0 0 10px rgba(34,230,255,.45)}
