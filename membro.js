@@ -35,22 +35,25 @@
   // ---------- instalar o app ----------
   const standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
   const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  const inApp = /Instagram|FBAN|FBAV|Discord|Line\/|TikTok/i.test(navigator.userAgent);
-  let dismissed = false; try { dismissed = localStorage.getItem('orbita-install-x') === '1'; } catch (e) { }
+  const inApp = /Instagram|FBAN|FBAV|Discord|Line\/|TikTok|WhatsApp|Telegram|; wv\)/i.test(navigator.userAgent);
+  const samsung = /SamsungBrowser/i.test(navigator.userAgent);
+  // fechar o cartão só esconde por 3 dias (antes era para sempre e a pessoa não achava mais como instalar)
+  let dismissed = false; try { dismissed = Date.now() - (+localStorage.getItem('orbita-install-x') || 0) < 3 * 864e5; } catch (e) { }
   let deferred = null;
   const card = $('#installCard');
   function showInstall() {
     if (standalone || dismissed || !card) return;
-    if (inApp) $('#installTxt').innerHTML = 'Abra este link no <b>' + (ios ? 'Safari' : 'Chrome') + '</b> para instalar (pelo navegador do Discord/Instagram não dá).';
+    if (inApp) $('#installTxt').innerHTML = 'Abra este link no <b>' + (ios ? 'Safari' : 'Chrome') + '</b> para instalar (pelo navegador do Discord, WhatsApp ou Instagram não dá). Toque nos <b>⋮</b> e em <b>Abrir no ' + (ios ? 'Safari' : 'Chrome') + '</b>.';
     else if (ios) $('#installTxt').innerHTML = 'No Safari: toque em <b>Compartilhar</b> <span class="ios-share">⬆︎</span> e depois em <b>Adicionar à Tela de Início</b>.';
     else if (deferred) { $('#installGo').hidden = false; }
+    else if (samsung) $('#installTxt').innerHTML = 'No Samsung Internet: menu <b>☰</b> → <b>Adicionar página a</b> → <b>Tela inicial</b>. (Ou abra no Chrome.)';
     else $('#installTxt').innerHTML = 'No Chrome: menu <b>⋮</b> → <b>Instalar app</b> (ou "Adicionar à tela inicial").';
     card.hidden = false;
   }
   addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; showInstall(); });
   addEventListener('appinstalled', () => { if (card) card.hidden = true; });
   $('#installGo').onclick = async () => { if (!deferred) return; deferred.prompt(); const c = await deferred.userChoice.catch(() => ({})); deferred = null; if (c.outcome === 'accepted') card.hidden = true; };
-  $('#installX').onclick = () => { card.hidden = true; try { localStorage.setItem('orbita-install-x', '1'); } catch (e) { } };
+  $('#installX').onclick = () => { card.hidden = true; try { localStorage.setItem('orbita-install-x', String(Date.now())); } catch (e) { } };
   setTimeout(showInstall, 1200);   // se o navegador não oferecer o botão, mostra as instruções
 
   // ---------- barra de baixo: marca a seção que está na tela ----------
