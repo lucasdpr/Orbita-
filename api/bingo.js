@@ -21,7 +21,7 @@ async function isStaff(userId) {
   const g = await guildId();
   const [m, roles] = await Promise.all([dc(`/guilds/${g}/members/${userId}`).catch(() => null), dc(`/guilds/${g}/roles`)]);
   if (!m) return false;
-  const strong = new Set(roles.filter(r => { const p = BigInt(r.permissions || 0); return (p & 8n) || (p & 8192n); }).map(r => r.id));
+  const strong = require('./_staff').strongRoles(roles);
   return m.roles.some(id => strong.has(id));
 }
 const clean = s => String(s || '').replace(/[\u0000-\u001f<>@`]/g, '').trim().slice(0, 40);
