@@ -1233,3 +1233,23 @@ body.app3 .brand::before{content:"";width:26px;height:26px;border-radius:8px;tra
 .pa-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .pa-no{background:none;border:0;color:#9fb8d6;font:500 .88rem 'Geist','Space Grotesk',sans-serif;cursor:pointer;padding:8px}
 .pa-msg{display:block;margin-top:6px;color:#bdf4ff}
+
+/* APP 4 — mesmo visual do site: fundo roxo-escuro, Space Grotesk, títulos em Silkscreen verde, degradê ciano→roxo→rosa, vidro roxo */
+body.app3{--cy:#4fd8ff;--mg:#ff4fd8;--vi:#8b5cff;--ink:#f3efff;--ink2:#a49cc4;--ink3:#6f6790;
+  font-family:'Space Grotesk',system-ui,sans-serif!important;color:#f3efff;
+  background:radial-gradient(900px 600px at 15% -10%,rgba(139,92,255,.28),transparent 60%),radial-gradient(700px 500px at 100% 10%,rgba(255,79,216,.16),transparent 60%),radial-gradient(800px 600px at 50% 110%,rgba(79,216,255,.12),transparent 60%),#07040f!important}
+html:has(body.app3){background:#07040f}
+body.app3 .app-h,body.app3 h2{font-family:'Silkscreen',monospace!important;font-weight:700;letter-spacing:.02em!important;text-transform:uppercase!important;color:#5dff3f;text-shadow:0 0 18px rgba(93,255,63,.45)}
+body.app3 .hello-name,body.app3 .vp-num b,body.app3 .b-stat b,body.app3 .brand,body.app3 .btn,body.app3 .pill,body.app3 .actions a,body.app3 .tabbar a,body.app3 .app-nav #menu a,body.app3 .staff-switch b,body.app3 .pa-card b{font-family:'Space Grotesk',sans-serif!important}
+body.app3 .eyebrow,body.app3 .hello-sm,body.app3 .vp-num small,body.app3 .b-stat span{font-family:'Silkscreen',monospace!important;letter-spacing:.18em;color:#4fd8ff}
+body.app3 .eyebrow{border-color:rgba(139,92,255,.45);background:rgba(139,92,255,.12)}
+body.app3 .bz{background:linear-gradient(135deg,rgba(79,216,255,.45),rgba(139,92,255,.35) 50%,rgba(255,79,216,.45));filter:none}
+body.app3 .bz-in,body.app3 .s-pink .bz-in,body.app3 .s-amber .bz-in,body.app3 .b-streak .bz-in,body.app3 .card,body.app3 .c-profile,body.app3 .c-poll,body.app3 .ev,body.app3 .c-fuel,body.app3 .c-bday,body.app3 .c-rank li{background:linear-gradient(160deg,rgba(34,20,66,.85),rgba(15,8,32,.92))!important;border-color:rgba(255,255,255,.12)}
+body.app3 .btn,body.app3 .pill,body.app3 .c-fuel .btn:not(.ghost-btn){background:linear-gradient(120deg,#4fd8ff,#8b5cff 45%,#ff4fd8)!important;color:#fff!important;font-weight:700!important;filter:drop-shadow(0 0 12px rgba(139,92,255,.5))}
+body.app3 .ghost-btn,body.app3 .c-tools .btn{color:#f3efff!important;background:rgba(34,20,66,.7)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.16)!important;filter:none}
+body.app3 .ring-bg{stroke:rgba(139,92,255,.2)}
+body.app3 .vp-sky{background:radial-gradient(circle at 50% 50%,#1d1040,#07040f 72%);box-shadow:inset 0 0 0 1px rgba(139,92,255,.4)}
+@media (max-width:900px){body.app3 .tabbar{background:rgba(15,8,32,.9);border-color:rgba(139,92,255,.4);box-shadow:0 0 24px rgba(139,92,255,.25)}
+  body.app3 .tabbar a.on{background:rgba(139,92,255,.22);color:#fff;box-shadow:none}}
+@media (min-width:901px){body.app3 header.app-nav{background:rgba(15,8,32,.85);border-color:rgba(139,92,255,.4)}}
+body.app3 .lvl,body.app3 .days,body.app3 .c-roles span{background:rgba(139,92,255,.18);color:#e7dcff}
