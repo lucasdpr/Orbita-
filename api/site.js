@@ -151,6 +151,7 @@ module.exports = async (req, res) => {
       const launched = +p.streak % 7 === 0;
       const [q] = await sql(`update players set best = greatest(best, streak), rockets = rockets + $2, last_launch = case when $2 = 1 then $3::date else last_launch end
         where user_id = $1 returning rockets::int as rockets, best::int as best`, [me.id, launched ? 1 : 0, today]);
+      await sql('insert into daily_log (user_id, day, kind, pts) values ($1, $2, $3, 1) on conflict do nothing', [me.id, today, 'checkin']).catch(() => {});   // ranking semanal
       await DB.pushLinked(me.id, me.name);   // atualiza o cargo vinculado (erros não derrubam o check-in)
       return res.status(200).json({ ok: true, streak: +p.streak, rockets: +q.rockets, best: +q.best, launched });
     }

@@ -1253,3 +1253,23 @@ body.app3 .vp-sky{background:radial-gradient(circle at 50% 50%,#1d1040,#07040f 7
   body.app3 .tabbar a.on{background:rgba(139,92,255,.22);color:#fff;box-shadow:none}}
 @media (min-width:901px){body.app3 header.app-nav{background:rgba(15,8,32,.85);border-color:rgba(139,92,255,.4)}}
 body.app3 .lvl,body.app3 .days,body.app3 .c-roles span{background:rgba(139,92,255,.18);color:#e7dcff}
+/* missões do dia */
+.d-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media (max-width:700px){.d-grid{grid-template-columns:1fr}}
+.d-card{padding:18px;display:flex;flex-direction:column;gap:10px}
+.d-card>b{font-size:1rem}
+.d-big{font-size:1.1rem;font-weight:700;margin:0}
+.d-sm{font-size:.85rem;color:var(--muted,#a49cc4);margin:0}
+.d-ok{color:#7dffb3;font-weight:600;margin:0}
+.d-msg{color:#ffd0f2;min-height:1em}
+.d-n{margin-left:6px;padding:2px 10px;border-radius:99px;background:rgba(139,92,255,.3);font-size:.8rem}
+.d-list{margin:0;padding-left:18px;display:grid;gap:6px;font-size:.92rem}
+.d-wheel{font-size:2.2rem;text-align:center;padding:10px;border-radius:16px;background:rgba(139,92,255,.15);font-weight:700}
+.d-wheel.spin{animation:dspin .25s linear infinite}
+@keyframes dspin{50%{transform:rotate(12deg) scale(1.08)}}
+@media (prefers-reduced-motion:reduce){.d-wheel.spin{animation:none}}
+.d-card input,.d-card select{font:inherit;color:#f3efff;background:#120a26;border:1px solid rgba(255,255,255,.16);border-radius:12px;padding:11px 12px;width:100%}
+.d-people{display:flex;flex-wrap:wrap;gap:6px}
+.d-people button{font:inherit;font-size:.85rem;color:#f3efff;background:rgba(139,92,255,.22);border:1px solid rgba(139,92,255,.5);border-radius:99px;padding:6px 12px;cursor:pointer}
+.d-h{font-family:'Space Grotesk',sans-serif!important;text-transform:none!important;color:#f3efff!important;text-shadow:none!important;font-size:1.05rem;margin:18px 0 8px}
+.d-h small{font-weight:400;color:#a49cc4;font-size:.8rem;margin-left:6px}

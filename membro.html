@@ -94,9 +94,17 @@
     <div id="perfilBox"></div>
   </section>
 
+  <section id="diario" class="sec">
+    <div class="sec-head"><span class="eyebrow">Todo dia</span><h2 class="app-h">Missões do dia</h2></div>
+    <div class="d-grid" id="daily"><p class="sub">Entre com o Discord para ver as missões do dia.</p></div>
+  </section>
+
   <section id="foguetes" class="sec">
     <div class="sec-head"><span class="eyebrow">Diário de bordo</span><h2 class="app-h">Ranking de foguetes</h2></div>
     <p class="sub">Faça check-in todo dia (no seu perfil, aqui em cima). A cada 7 dias seguidos, seu foguete decola.</p>
+    <h3 class="d-h">🏁 Ranking da semana <small>zera toda segunda</small></h3>
+    <ol class="c-rank" id="weekList"></ol>
+    <h3 class="d-h">🚀 Foguetes (geral)</h3>
     <ol class="c-rank" id="rankList"></ol>
   </section>
 
@@ -126,5 +134,6 @@
 <script src="cartao.js"></script>
 <script src="login-code.js" defer></script>
 <script src="conta.js" defer></script>
+<script src="diario.js" defer></script>
 </body>
 </html>
