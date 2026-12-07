@@ -3,6 +3,7 @@
   "private": true,
   "description": "Site da Órbita. Dependência só das funções do Vercel (notificações Web Push).",
   "dependencies": {
+    "@vercel/blob": "2.9.0",
     "web-push": "3.6.7"
   }
 }
