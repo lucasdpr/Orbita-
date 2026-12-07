@@ -9,14 +9,15 @@ let E = null, TODAY = '', P = { state: 'open' }, SLOTS = null, CONF = 0;
 const step = n => document.querySelectorAll('#mSteps li').forEach(li => { const s = +li.dataset.s; li.className = s < n ? 'done' : s === n ? 'on' : ''; });
 const STATUS = { pending: '⏳ Enviado: a staff vai conferir (normalmente em até 24h).', no: '❌ A staff recusou. Confira as instruções e envie de novo.', ok: '✅ Aprovado!' };
 
-const TERMS = C.terms || [
-  'Só podem participar pessoas com 18 anos ou mais. A staff pode recusar quem aparentar ter menos.',
-  'A inscrição só é confirmada depois de: aceitar estes termos, ter o vídeo de verificação aprovado e pagar a taxa de R$ 5.',
-  'O vídeo serve só para provar que você é uma pessoa real (sem perfil falso ou feito por IA). Ele fica num link secreto visto só pela staff e é apagado assim que a staff decidir.',
-  'A taxa de R$ 5 não é devolvida depois que a inscrição é confirmada, a não ser que o concurso seja cancelado.',
-  'Proibido: conteúdo sexual, nudez, ofensas, fotos de outras pessoas ou imagens feitas por IA. Quebrar as regras = desclassificação sem devolução da taxa.',
-  'Prêmio, datas e forma de votação serão anunciados pela staff no Discord.',
-  'Ao participar, você concorda que seu nome do Discord e sua foto de perfil apareçam na divulgação do concurso.'
+// declarações do Termo de aceite (Seção 19 dos Termos de Uso e Participação, versão 1.0)
+const ACCEPT = [
+  'Li e compreendi os <a href="/miss-termos" target="_blank">Termos de Uso e Participação</a>.',
+  'Tenho <b>18 anos completos ou mais</b> e todas as informações que prestei são verdadeiras.',
+  'Autorizo o tratamento dos meus dados faciais (biométricos) pela Yoti, de forma livre, informada e específica, exclusivamente para a verificação de idade (Seção 6).',
+  'Autorizo a gravação, o envio e a análise do vídeo da Verificação de Autenticidade, exclusivamente para comprovar que sou uma pessoa real e titular das imagens enviadas (Seções 7 e 14).',
+  'Autorizo o uso da minha imagem e do meu apelido nas postagens do Concurso no servidor da Órbita (Seção 12) e, se eu vencer, o registro da minha fotografia no Mural da Fama do site (Seção 13).',
+  'Os conteúdos que eu enviar são reais, de minha autoria ou por mim autorizados, não são gerados por inteligência artificial e respeitam as regras da Seção 8, inclusive a proibição de conteúdo NSFW.',
+  'Estou ciente da taxa de inscrição de R$ 5,00 e das hipóteses de reembolso (Seção 9).'
 ];
 
 function render() {
@@ -29,13 +30,16 @@ function render() {
   if ((!E || !E.accepted) && SLOTS && CONF >= SLOTS) { b.innerHTML = '<div class="card m-card"><h3>🔒 Vagas esgotadas</h3><p>Todas as vagas do Miss Órbita foram preenchidas.</p></div>'; return; }
   if (!E || !E.accepted) {
     step(1);
-    b.innerHTML = `<div class="card m-card"><h3>📜 Termos de inscrição</h3><ol class="m-terms">${TERMS.map(t => `<li>${esc(t)}</li>`).join('')}</ol>
-      <label class="m-chk"><input type="checkbox" id="mAdult"> Tenho <b>18 anos ou mais</b>.</label>
-      <label class="m-chk"><input type="checkbox" id="mTerms"> Li e aceito os termos.</label>
+    b.innerHTML = `<div class="card m-card"><h3>📜 Termos de Uso e Participação</h3>
+      <p>Antes de continuar, leia os <a href="/miss-termos" target="_blank"><b>Termos completos</b></a> (prêmio de R$ 100, regras de conteúdo, reembolso e proteção de dados).</p>
+      <p><b>Categoria</b> (escolha livre, por autodeclaração):</p>
+      <div class="m-cat"><label><input type="radio" name="mCat" value="miss"><span>👑 Miss</span></label><label><input type="radio" name="mCat" value="mister"><span>🤴 Mister</span></label></div>
+      <p><b>Ao aceitar, você concorda com:</b></p>
+      ${ACCEPT.map((t, i) => `<label class="m-chk"><input type="checkbox" class="mAcc" data-i="${i}"> <span>${t}</span></label>`).join('')}
       <button class="btn" id="mAccept" disabled>Aceitar e continuar</button><small class="d-msg" id="mMsg"></small></div>`;
-    const sync = () => { $('#mAccept').disabled = !($('#mAdult').checked && $('#mTerms').checked); };
-    $('#mAdult').onchange = sync; $('#mTerms').onchange = sync;
-    $('#mAccept').onclick = async () => { const r = await api('accept', { adult: true, terms: true }); if (r.ok) { E = r.entry; render(); } else $('#mMsg').textContent = r.error; };
+    const sync = () => { $('#mAccept').disabled = !([...document.querySelectorAll('.mAcc')].every(c => c.checked) && document.querySelector('[name=mCat]:checked')); };
+    document.querySelectorAll('.mAcc,[name=mCat]').forEach(c => c.onchange = sync);
+    $('#mAccept').onclick = async () => { const r = await api('accept', { adult: true, terms: true, all: ACCEPT.length, category: document.querySelector('[name=mCat]:checked').value, version: '1.0' }); if (r.ok) { E = r.entry; render(); } else $('#mMsg').textContent = r.error; };
     return;
   }
   if (E.video !== 'ok') {
@@ -67,7 +71,7 @@ function render() {
     return;
   }
   step(4);
-  b.innerHTML = `<div class="card m-card m-done"><h3>👑 Inscrição confirmada!</h3><p>Você está no <b>Miss Órbita</b>. Fique de olho nos avisos do Discord para as próximas etapas. Boa sorte! 💜</p></div>`;
+  b.innerHTML = `<div class="card m-card m-done"><h3>👑 Inscrição confirmada!</h3><p>Você está no <b>Miss &amp; Mister Universo 2026</b>. Fique de olho nos avisos do Discord para as próximas etapas. Boa sorte! 💜</p></div>`;
 }
 
 function wireUpload(kind) {
@@ -90,13 +94,13 @@ let ME = null;
 (async () => {
   const s = await fetch('/api/auth?step=me').then(r => r.json()).catch(() => ({}));
   if (!s.user) {
-    box().innerHTML = `<div class="card m-card"><h3>Entre para se inscrever</h3><p>Use sua conta do Discord (a mesma do servidor).</p>
+    box().innerHTML = `<div class="card m-card"><h3>Entre para se inscrever</h3><p>Para participar você precisa: <b>1)</b> entrar com sua conta do <b>Discord</b> e <b>2)</b> ser membro do servidor da Órbita. O nosso bot confere isso automaticamente.</p>
       <a class="btn discord" href="/api/auth?step=login&back=/miss">Entrar com Discord</a> <button class="ghost-btn btn" data-code-login>📲 Entrar com código</button></div>`;
     return;
   }
   ME = s.user.id;
   const r = await api('me');
-  if (!r.ok) { box().innerHTML = `<div class="card m-card"><p>${esc(r.error)}</p></div>`; return; }
+  if (!r.ok) { box().innerHTML = r.notMember ? `<div class="card m-card"><h3>🚪 Entre no servidor primeiro</h3><p>Para se inscrever você precisa ser membro do servidor da Órbita. Entre pelo convite e depois volte aqui.</p><a class="btn" href="https://discord.gg/aD2ArYSsm4" target="_blank" rel="noopener">Entrar no servidor</a> <button class="ghost-btn btn" onclick="location.reload()">Já entrei</button></div>` : `<div class="card m-card"><p>${esc(r.error)}</p></div>`; return; }
   E = r.entry; TODAY = r.today; P = r.period || P; SLOTS = r.slots; CONF = r.confirmed || 0; render();
   setInterval(async () => { if (E && (E.video === 'pending' || E.pay === 'pending')) { const n = await api('me'); if (n.ok && JSON.stringify(n.entry) !== JSON.stringify(E)) { E = n.entry; render(); } } }, 20000);
 })();

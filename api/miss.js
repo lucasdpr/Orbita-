@@ -62,9 +62,9 @@ async function decide({ kind, ok, uid, staffName, messageId, channelId, reason }
   const [n] = await sql(`select * from miss where user_id = $1`, [uid]);
   if (n.video_status === 'ok' && n.pay_status === 'ok' && !(n.logged === true || n.logged === 't')) {
     await dc(`/channels/${channelId}/messages`, 'POST', { allowed_mentions: { parse: [] }, embeds: [{
-      title: '👑 Nova inscrição confirmada no Miss Órbita', color: 0xff4fd8,
+      title: '👑 Nova inscrição confirmada — Miss & Mister Universo 2026', color: 0xff4fd8,
       description: `<@${uid}> (${n.name})`,
-      fields: [{ name: 'Termos e 18+', value: 'Aceitos em ' + new Date(n.accepted_at).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' }), inline: false },
+      fields: [{ name: 'Categoria', value: n.category === 'mister' ? '🤴 Mister' : '👑 Miss', inline: true }, { name: 'Termos v' + (n.terms_version || '1.0') + ' e 18+', value: 'Aceitos em ' + new Date(n.accepted_at).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' }), inline: false },
         { name: 'Vídeo', value: `✅ aprovado por ${n.video_by}`, inline: true }, { name: 'Taxa R$ 5', value: `✅ conferida por ${n.pay_by}`, inline: true }],
       footer: { text: 'ID ' + uid }, timestamp: new Date().toISOString() }] });
     await sql('update miss set logged = true where user_id = $1', [uid]);
@@ -85,7 +85,9 @@ module.exports = async (req, res) => {
     catch (e) { return res.status(400).json({ ok: false }); }
   }
   if (!me) return res.status(401).json({ ok: false, login: true, error: 'Entre com sua conta do Discord.' });
-  if (!me.member) return res.status(403).json({ ok: false, error: 'Só quem está no servidor da Órbita pode se inscrever.' });
+  // o bot confere AGORA se a pessoa está no servidor (não confia só no login antigo)
+  const live = await dc(`/guilds/${GUILD}/members/${me.id}`).catch(e => e.status === 404 ? null : 'erro');
+  if (!live) return res.status(403).json({ ok: false, notMember: true, error: 'Você precisa estar no servidor da Órbita para se inscrever.' });
   try {
     if (a === 'me') {
       const [r] = await sql('select * from miss where user_id = $1', [me.id]);
@@ -103,10 +105,10 @@ module.exports = async (req, res) => {
       const b = await readBody(req);
       const pr = period(); if (pr.state !== 'open') return res.status(400).json({ ok: false, error: pr.state === 'soon' ? 'As inscrições ainda não abriram.' : 'As inscrições estão encerradas.' });
       if (SLOTS) { const [{ n }] = await sql('select count(*)::int as n from miss where logged'); if (n >= SLOTS) return res.status(400).json({ ok: false, error: 'As vagas acabaram.' }); }
-      if (b.adult !== true || b.terms !== true) return res.status(400).json({ ok: false, error: 'Aceite os termos e confirme que tem 18 anos ou mais.' });
+      if (b.adult !== true || b.terms !== true || +b.all !== 7 || !['miss', 'mister'].includes(b.category)) return res.status(400).json({ ok: false, error: 'Aceite os termos e confirme que tem 18 anos ou mais.' });
       const kw = WORDS[crypto.randomInt(WORDS.length)];
-      await sql(`insert into miss (user_id, name, avatar, accepted_at, keyword) values ($1, $2, $3, now(), $4)
-        on conflict (user_id) do update set name = excluded.name, avatar = excluded.avatar, accepted_at = coalesce(miss.accepted_at, now())`, [me.id, me.name, me.avatar, kw]);
+      await sql(`insert into miss (user_id, name, avatar, accepted_at, keyword, category, terms_version) values ($1, $2, $3, now(), $4, $5, $6)
+        on conflict (user_id) do update set name = excluded.name, avatar = excluded.avatar, category = excluded.category, terms_version = excluded.terms_version, accepted_at = coalesce(miss.accepted_at, now())`, [me.id, me.name, me.avatar, kw, b.category, String(b.version || '1.0').slice(0, 10)]);
       const [r] = await sql('select * from miss where user_id = $1', [me.id]);
       return res.status(200).json({ ok: true, entry: rowOut(r) });
     }
