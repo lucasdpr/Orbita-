@@ -78,6 +78,11 @@
       <div class="c-polls" id="pollList" style="margin-top:18px"></div>
     </section>
   </div>
+  <section class="sec" id="missStaff">
+    <div class="sec-head"><span class="eyebrow">Concurso</span><h2 class="app-h">👑 Miss Órbita</h2></div>
+    <div class="card"><p id="msSum" class="sub">Carregando…</p><ul id="msList" class="d-list"></ul>
+      <p class="d-sm">Aprovar e recusar é pelo canal 🔒│miss-inscricoes no Discord. Página: <a href="/miss">/miss</a></p></div>
+  </section>
   <section class="sec" id="xp">
     <div class="sec-head"><span class="eyebrow">Para dar XP</span><h2 class="app-h">🎯 Missão do dia</h2></div>
     <div class="card"><p id="xpMission" class="sub">Carregando…</p><input type="date" id="xpDay"><ul id="xpList" class="d-list"></ul></div>
@@ -97,6 +102,14 @@
   }).catch(() => {});
   document.getElementById('xpDay').onchange = e => load(e.target.value);
   load();
+  // Miss Órbita: inscritas e status
+  const ic = s => ({ ok: '✅', pending: '⏳', no: '❌', none: '—' }[s] || '—');
+  fetch('/api/miss?a=staff').then(r => r.json()).then(r => {
+    if (!r.ok) { document.getElementById('msSum').textContent = r.error || 'Sem acesso.'; return; }
+    const L = r.list, c = k => L.filter(k).length;
+    document.getElementById('msSum').innerHTML = `<b>${c(p => p.done)}</b> confirmadas${r.slots ? ' de ' + r.slots : ''} · ${c(p => p.video === 'pending')} vídeo(s) e ${c(p => p.pay === 'pending')} comprovante(s) esperando a staff · ${L.length} aceitaram os termos`;
+    document.getElementById('msList').innerHTML = L.map(p => `<li>${p.done ? '👑 ' : ''}${esc(p.name)} <small>vídeo ${ic(p.video)} · taxa ${ic(p.pay)}</small></li>`).join('') || '<li>Ninguém se inscreveu ainda.</li>';
+  }).catch(() => {});
 })();
 </script>
 </body>

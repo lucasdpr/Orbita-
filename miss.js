@@ -5,7 +5,7 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const api = (a, body) => fetch('/api/miss?a=' + a, body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {}).then(r => r.json()).catch(() => ({ ok: false, error: 'Sem conexão.' }));
 const box = () => $('#miss');
-let E = null, TODAY = '';
+let E = null, TODAY = '', P = { state: 'open' }, SLOTS = null, CONF = 0;
 const step = n => document.querySelectorAll('#mSteps li').forEach(li => { const s = +li.dataset.s; li.className = s < n ? 'done' : s === n ? 'on' : ''; });
 const STATUS = { pending: '⏳ Enviado: a staff vai conferir (normalmente em até 24h).', no: '❌ A staff recusou. Confira as instruções e envie de novo.', ok: '✅ Aprovado!' };
 
@@ -21,6 +21,12 @@ const TERMS = C.terms || [
 
 function render() {
   const b = box();
+  if ((!E || !E.accepted) && P.state !== 'open') {
+    const br = d => d ? d.split('-').reverse().join('/') : '';
+    b.innerHTML = `<div class="card m-card"><h3>${P.state === 'soon' ? '⏳ Inscrições em breve' : '🔒 Inscrições encerradas'}</h3><p>${P.state === 'soon' ? 'As inscrições abrem em <b>' + esc(br(P.open)) + '</b>.' : 'O período de inscrição terminou. Acompanhe o concurso no Discord!'}</p></div>`;
+    return;
+  }
+  if ((!E || !E.accepted) && SLOTS && CONF >= SLOTS) { b.innerHTML = '<div class="card m-card"><h3>🔒 Vagas esgotadas</h3><p>Todas as vagas do Miss Órbita foram preenchidas.</p></div>'; return; }
   if (!E || !E.accepted) {
     step(1);
     b.innerHTML = `<div class="card m-card"><h3>📜 Termos de inscrição</h3><ol class="m-terms">${TERMS.map(t => `<li>${esc(t)}</li>`).join('')}</ol>
@@ -38,7 +44,7 @@ function render() {
       <p>Grave um vídeo curto (até 30 segundos) mostrando seu rosto e segurando uma <b>placa</b> (papel escrito à mão) com:</p>
       <div class="m-plate"><span>${esc(TODAY)}</span><b>${esc(E.keyword)}</b></div>
       <p>No vídeo, <b>fale a palavra "${esc(E.keyword)}" em voz alta</b>. Isso prova que é você e que não é perfil falso ou feito por IA.</p>
-      ${E.video === 'pending' ? `<p class="m-st">${STATUS.pending}</p>` : `${E.video === 'no' ? `<p class="m-st no">${STATUS.no}</p>` : ''}
+      ${E.video === 'pending' ? `<p class="m-st">${STATUS.pending}</p>` : `${E.video === 'no' ? `<p class="m-st no">❌ Recusado: ${esc(E.videoWhy || 'não seguiu as instruções')}. Corrija e envie de novo.</p>` : ''}
       <input type="file" id="mFile" accept="video/*" capture="user"><button class="btn" id="mSend" disabled>Enviar vídeo</button>
       <div class="m-bar" hidden><i></i></div><small class="d-msg" id="mMsg"></small>
       <p class="d-sm">Até 40 MB. O vídeo é visto só pela staff e apagado depois da decisão.</p>`}</div>`;
@@ -53,7 +59,7 @@ function render() {
       ${C.pixKey ? `<p>Chave Pix: <code class="m-pix">${esc(C.pixKey)}</code> <button class="ghost-btn btn small" id="mCopy">Copiar</button></p>` : ''}
       ${!C.payUrl && !C.pixKey ? '<p>A forma de pagamento será divulgada pela staff no Discord.</p>' : ''}
       <p>Depois de pagar, envie o <b>comprovante</b> aqui (print ou PDF).</p>
-      ${E.pay === 'pending' ? `<p class="m-st">${STATUS.pending}</p>` : `${E.pay === 'no' ? `<p class="m-st no">${STATUS.no}</p>` : ''}
+      ${E.pay === 'pending' ? `<p class="m-st">${STATUS.pending}</p>` : `${E.pay === 'no' ? `<p class="m-st no">❌ Recusado: ${esc(E.payWhy || 'comprovante inválido')}. Envie de novo.</p>` : ''}
       <input type="file" id="mFile" accept="image/*,application/pdf"><button class="btn" id="mSend" disabled>Enviar comprovante</button>
       <div class="m-bar" hidden><i></i></div><small class="d-msg" id="mMsg"></small>`}</div>`;
     const cp = $('#mCopy'); if (cp) cp.onclick = async () => { try { await navigator.clipboard.writeText(C.pixKey); cp.textContent = 'Copiado!'; } catch (e) { } };
@@ -91,6 +97,6 @@ let ME = null;
   ME = s.user.id;
   const r = await api('me');
   if (!r.ok) { box().innerHTML = `<div class="card m-card"><p>${esc(r.error)}</p></div>`; return; }
-  E = r.entry; TODAY = r.today; render();
+  E = r.entry; TODAY = r.today; P = r.period || P; SLOTS = r.slots; CONF = r.confirmed || 0; render();
   setInterval(async () => { if (E && (E.video === 'pending' || E.pay === 'pending')) { const n = await api('me'); if (n.ok && JSON.stringify(n.entry) !== JSON.stringify(E)) { E = n.entry; render(); } } }, 20000);
 })();
