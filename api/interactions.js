@@ -103,8 +103,13 @@ module.exports = async (req, res) => {
       const roles = await dc(`/guilds/${it.guild_id}/roles`);
       if (!(it.member.roles || []).some(id => require('./_staff').strongRoles(roles).has(id))) return reply(res, '🔒 Só a staff pode decidir isso.');
       const u = it.member.user || {};
-      const txt = await require('./miss').decide({ kind, ok: act === 'ok', uid, staffName: it.member.nick || u.global_name || u.username, messageId: it.message.id, channelId: it.channel_id });
-      return reply(res, txt);
+      // responde na hora ("pensando…") e termina o trabalho em seguida: o Discord só espera 3 segundos
+      require('@vercel/functions').waitUntil((async () => {
+        let txt; try { txt = await require('./miss').decide({ kind, ok: act === 'ok', reason: (it.data.values || [])[0], uid, staffName: it.member.nick || u.global_name || u.username, messageId: it.message.id, channelId: it.channel_id }); }
+        catch (e) { txt = '⚠️ Algo deu errado. Tente de novo.'; }
+        await fetch(`${API}/webhooks/${it.application_id}/${it.token}/messages/@original`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ content: txt, allowed_mentions: { parse: [] } }) }).catch(() => {});
+      })());
+      return res.status(200).json({ type: 5, data: { flags: EPHEMERAL } });
     }
 
     // ---- painéis de cargos: a pessoa escolhe no menu e o bot ajusta os cargos dela (uma chamada só)

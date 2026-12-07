@@ -12,6 +12,22 @@ const sql = DB.sql;
 const API = 'https://discord.com/api/v10';
 const GUILD = process.env.DISCORD_GUILD_ID || '1485740012514578616';
 const STEP = { video: 'Vídeo de verificação', pay: 'Comprovante da taxa (R$ 5)' };
+const REASONS = {
+  video: { palavra: 'Não deu para ouvir a palavra-chave no vídeo', placa: 'A placa não aparece ou não dá para ler a data e a palavra', rosto: 'O rosto não aparece bem no vídeo', idade: 'Não foi possível confirmar que você tem 18 anos ou mais', fake: 'O vídeo parece editado, de outra pessoa ou feito por IA' },
+  pay: { valor: 'O valor do comprovante não é R$ 5', conta: 'O pagamento não foi para a conta do concurso', ilegivel: 'Não dá para ler o comprovante', repetido: 'Esse comprovante já foi usado' }
+};
+// período de inscrição e vagas (deixe vazio/null para não limitar). Datas no horário de Brasília.
+const OPEN = process.env.MISS_OPEN || '', CLOSE = process.env.MISS_CLOSE || '', SLOTS = +process.env.MISS_SLOTS || 0;
+function period() {
+  const now = Date.now();
+  if (OPEN && now < new Date(OPEN + 'T00:00:00-03:00').getTime()) return { state: 'soon', open: OPEN, close: CLOSE };
+  if (CLOSE && now > new Date(CLOSE + 'T23:59:59-03:00').getTime()) return { state: 'closed', open: OPEN, close: CLOSE };
+  return { state: 'open', open: OPEN, close: CLOSE };
+}
+async function notify(uid, text) {   // push no celular + DM do bot (se a pessoa aceitar DM)
+  try { await require('./_push').sendTo(await sql('select endpoint, p256dh, auth from push_subs where user_id = $1', [uid]), { title: '👑 Miss Órbita', body: text, url: '/miss' }); } catch (e) { }
+  try { const ch = await dc('/users/@me/channels', 'POST', { recipient_id: uid }); await dc(`/channels/${ch.id}/messages`, 'POST', { content: '👑 **Miss Órbita**\n' + text + '\nhttps://orbita-blue-psi.vercel.app/miss', allowed_mentions: { parse: [] } }); } catch (e) { }
+}
 const WORDS = ['cometa', 'galáxia', 'nebulosa', 'satélite', 'estrela', 'foguete', 'eclipse', 'meteoro', 'planeta', 'aurora', 'órbita', 'lua cheia', 'supernova', 'astronauta', 'constelação', 'via láctea'];
 
 async function dc(path, method = 'GET', body) {
@@ -27,17 +43,20 @@ async function channel() {
   return (CHAN = c.id);
 }
 const dayBRpretty = () => DB.dayBR().split('-').reverse().join('/');
-const rowOut = r => r ? ({ accepted: !!r.accepted_at, keyword: r.keyword, video: r.video_status, pay: r.pay_status, done: r.logged === true || r.logged === 't' }) : null;
+const rowOut = r => r ? ({ accepted: !!r.accepted_at, keyword: r.keyword, video: r.video_status, pay: r.pay_status, videoWhy: r.video_why || null, payWhy: r.pay_why || null, done: r.logged === true || r.logged === 't' }) : null;
 const ourBlob = (url, uid) => { try { const u = new URL(url); return /\.public\.blob\.vercel-storage\.com$/.test(u.hostname) && u.pathname.startsWith(`/miss/${uid}/`); } catch { return false; } };
 async function delBlob(url) { if (!url) return; try { await require('@vercel/blob').del(url); } catch (e) { /* já apagado */ } }
 
 // staff decidiu num botão (chamado pelo interactions.js)
-async function decide({ kind, ok, uid, staffName, messageId, channelId }) {
+async function decide({ kind, ok, uid, staffName, messageId, channelId, reason }) {
   const col = kind === 'video' ? 'video' : 'pay';
   const [r] = await sql(`select * from miss where user_id = $1`, [uid]);
   if (!r) return '⚠️ Inscrição não encontrada.';
   if (r[col + '_status'] !== 'pending') return 'ℹ️ Isso já foi decidido por outra pessoa da staff.';
-  await sql(`update miss set ${col}_status = $2, ${col}_url = null, ${col}_by = $3, updated = now() where user_id = $1`, [uid, ok ? 'ok' : 'no', staffName]);
+  const why = ok ? null : ((REASONS[kind] || {})[reason] || 'Não seguiu as instruções');
+  // só muda se ainda estiver pendente: dois cliques ao mesmo tempo não decidem duas vezes
+  const ch = await sql(`update miss set ${col}_status = $2, ${col}_url = null, ${col}_by = $3, ${col}_why = $4, updated = now() where user_id = $1 and ${col}_status = 'pending' returning 1`, [uid, ok ? 'ok' : 'no', staffName, why]);
+  if (!ch.length) return 'ℹ️ Isso já foi decidido por outra pessoa da staff.';
   await delBlob(r[col + '_url']);                                       // apaga o vídeo/comprovante
   await dc(`/channels/${channelId}/messages/${messageId}`, 'DELETE').catch(() => {});
   const [n] = await sql(`select * from miss where user_id = $1`, [uid]);
@@ -49,8 +68,10 @@ async function decide({ kind, ok, uid, staffName, messageId, channelId }) {
         { name: 'Vídeo', value: `✅ aprovado por ${n.video_by}`, inline: true }, { name: 'Taxa R$ 5', value: `✅ conferida por ${n.pay_by}`, inline: true }],
       footer: { text: 'ID ' + uid }, timestamp: new Date().toISOString() }] });
     await sql('update miss set logged = true where user_id = $1', [uid]);
-  }
-  return ok ? `✅ ${STEP[kind]} de **${r.name}** aprovado. O arquivo foi apagado.` : `❌ ${STEP[kind]} de **${r.name}** recusado. A pessoa pode enviar de novo pelo site; o arquivo foi apagado.`;
+    await notify(uid, '🎉 Sua inscrição no Miss Órbita está **confirmada**! Fique de olho nos avisos do servidor. Boa sorte! 💜');
+  } else if (ok && kind === 'video') await notify(uid, '✅ Seu vídeo de verificação foi **aprovado**! Agora falta só a taxa de inscrição (R$ 5).');
+  else if (!ok) await notify(uid, `❌ ${STEP[kind]} recusado: ${why}. Você pode enviar de novo pelo site.`);
+  return ok ? `✅ ${STEP[kind]} de **${r.name}** aprovado. O arquivo foi apagado.` : `❌ ${STEP[kind]} de **${r.name}** recusado (${why}). A pessoa foi avisada e pode enviar de novo; o arquivo foi apagado.`;
 }
 
 async function readBody(req) { let b = req.body; if (typeof b === 'string') { try { b = JSON.parse(b); } catch { b = {}; } } return b || {}; }
@@ -66,10 +87,22 @@ module.exports = async (req, res) => {
   if (!me) return res.status(401).json({ ok: false, login: true, error: 'Entre com sua conta do Discord.' });
   if (!me.member) return res.status(403).json({ ok: false, error: 'Só quem está no servidor da Órbita pode se inscrever.' });
   try {
-    if (a === 'me') { const [r] = await sql('select * from miss where user_id = $1', [me.id]); return res.status(200).json({ ok: true, entry: rowOut(r), today: dayBRpretty() }); }
+    if (a === 'me') {
+      const [r] = await sql('select * from miss where user_id = $1', [me.id]);
+      const [{ n }] = await sql('select count(*)::int as n from miss where logged');
+      return res.status(200).json({ ok: true, entry: rowOut(r), today: dayBRpretty(), period: period(), slots: SLOTS || null, confirmed: +n });
+    }
+    if (a === 'staff') {
+      const [m, roles] = await Promise.all([dc(`/guilds/${GUILD}/members/${me.id}`).catch(() => null), dc(`/guilds/${GUILD}/roles`)]);
+      if (!m || !m.roles.some(id => require('./_staff').strongRoles(roles).has(id))) return res.status(403).json({ ok: false, error: 'só a staff pode ver isso' });
+      const rows = await sql('select user_id, name, video_status, pay_status, logged, updated from miss where accepted_at is not null order by logged desc, updated desc limit 300');
+      return res.status(200).json({ ok: true, period: period(), slots: SLOTS || null, list: rows.map(r => ({ id: r.user_id, name: r.name, video: r.video_status, pay: r.pay_status, done: r.logged === true || r.logged === 't' })) });
+    }
 
     if (a === 'accept' && req.method === 'POST') {
       const b = await readBody(req);
+      const pr = period(); if (pr.state !== 'open') return res.status(400).json({ ok: false, error: pr.state === 'soon' ? 'As inscrições ainda não abriram.' : 'As inscrições estão encerradas.' });
+      if (SLOTS) { const [{ n }] = await sql('select count(*)::int as n from miss where logged'); if (n >= SLOTS) return res.status(400).json({ ok: false, error: 'As vagas acabaram.' }); }
       if (b.adult !== true || b.terms !== true) return res.status(400).json({ ok: false, error: 'Aceite os termos e confirme que tem 18 anos ou mais.' });
       const kw = WORDS[crypto.randomInt(WORDS.length)];
       await sql(`insert into miss (user_id, name, avatar, accepted_at, keyword) values ($1, $2, $3, now(), $4)
@@ -109,7 +142,7 @@ module.exports = async (req, res) => {
           : `🧾 **Taxa Miss Órbita (R$ 5)** — <@${me.id}> (${me.name})\nConfira valor, data e se caiu na conta certa.\n${url}`,
         components: [{ type: 1, components: [
           { type: 2, style: 3, label: 'Aprovar', emoji: { name: '✅' }, custom_id: `miss:ok:${kind}:${me.id}` },
-          { type: 2, style: 4, label: 'Recusar', emoji: { name: '❌' }, custom_id: `miss:no:${kind}:${me.id}` }] }] });
+        ] }, { type: 1, components: [{ type: 3, custom_id: `miss:no:${kind}:${me.id}`, placeholder: '❌ Recusar: escolha o motivo', options: Object.entries(REASONS[kind]).map(([v, l]) => ({ value: v, label: l.slice(0, 100) })) }] }] });
       await delBlob(r[kind + '_url']);
       await sql(`update miss set ${kind}_status = 'pending', ${kind}_url = $2, ${kind}_msg = $3, updated = now() where user_id = $1`, [me.id, url, msg.id]);
       const [n] = await sql('select * from miss where user_id = $1', [me.id]);
