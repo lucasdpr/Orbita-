@@ -9,11 +9,10 @@ let E = null, TODAY = '', P = { state: 'open' }, SLOTS = null, CONF = 0;
 const step = n => document.querySelectorAll('#mSteps li').forEach(li => { const s = +li.dataset.s; li.className = s < n ? 'done' : s === n ? 'on' : ''; });
 const STATUS = { pending: '⏳ Enviado: a staff vai conferir (normalmente em até 24h).', no: '❌ A staff recusou. Confira as instruções e envie de novo.', ok: '✅ Aprovado!' };
 
-// declarações do Termo de aceite (Seção 19 dos Termos de Uso e Participação, versão 1.0)
+// declarações do Termo de aceite (Seção 19 dos Termos de Uso e Participação, versão 1.1)
 const ACCEPT = [
   'Li e compreendi os <a href="/miss-termos" target="_blank">Termos de Uso e Participação</a>.',
   'Tenho <b>18 anos completos ou mais</b> e todas as informações que prestei são verdadeiras.',
-  'Autorizo o tratamento dos meus dados faciais (biométricos) pela Yoti, de forma livre, informada e específica, exclusivamente para a verificação de idade (Seção 6).',
   'Autorizo a gravação, o envio e a análise do vídeo da Verificação de Autenticidade, exclusivamente para comprovar que sou uma pessoa real e titular das imagens enviadas (Seções 7 e 14).',
   'Autorizo o uso da minha imagem e do meu apelido nas postagens do Concurso no servidor da Órbita (Seção 12) e, se eu vencer, o registro da minha fotografia no Mural da Fama do site (Seção 13).',
   'Os conteúdos que eu enviar são reais, de minha autoria ou por mim autorizados, não são gerados por inteligência artificial e respeitam as regras da Seção 8, inclusive a proibição de conteúdo NSFW.',
@@ -39,7 +38,7 @@ function render() {
       <button class="btn" id="mAccept" disabled>Aceitar e continuar</button><small class="d-msg" id="mMsg"></small></div>`;
     const sync = () => { $('#mAccept').disabled = !([...document.querySelectorAll('.mAcc')].every(c => c.checked) && document.querySelector('[name=mCat]:checked')); };
     document.querySelectorAll('.mAcc,[name=mCat]').forEach(c => c.onchange = sync);
-    $('#mAccept').onclick = async () => { const r = await api('accept', { adult: true, terms: true, all: ACCEPT.length, category: document.querySelector('[name=mCat]:checked').value, version: '1.0' }); if (r.ok) { E = r.entry; render(); } else $('#mMsg').textContent = r.error; };
+    $('#mAccept').onclick = async () => { const r = await api('accept', { adult: true, terms: true, all: ACCEPT.length, category: document.querySelector('[name=mCat]:checked').value, version: '1.1' }); if (r.ok) { E = r.entry; render(); } else $('#mMsg').textContent = r.error; };
     return;
   }
   if (E.video !== 'ok') {
@@ -100,6 +99,9 @@ let ME = null;
   }
   ME = s.user.id;
   const r = await api('me');
+  if (!r.ok && r.noTag) { box().innerHTML = `<div class="card m-card"><h3>🏷️ Use a tag <span class="m-tag">ᎧᏒᏰᏖ</span></h3><p>Para se inscrever, você precisa estar usando a <b>tag do servidor</b> ao lado do seu nome no Discord.</p>
+      <ol class="m-terms"><li>No Discord, abra o servidor da <b>Órbita</b>.</li><li>Toque no nome do servidor (no topo) e procure <b>Tag do servidor</b> → <b>Adotar tag</b>.<br><small>Ou: Configurações → Perfis → Tag do servidor → escolha a Órbita.</small></li><li>Salve e volte aqui.</li></ol>
+      <button class="btn" onclick="location.reload()">Já coloquei a tag</button></div>`; return; }
   if (!r.ok) { box().innerHTML = r.notMember ? `<div class="card m-card"><h3>🚪 Entre no servidor primeiro</h3><p>Para se inscrever você precisa ser membro do servidor da Órbita. Entre pelo convite e depois volte aqui.</p><a class="btn" href="https://discord.gg/aD2ArYSsm4" target="_blank" rel="noopener">Entrar no servidor</a> <button class="ghost-btn btn" onclick="location.reload()">Já entrei</button></div>` : `<div class="card m-card"><p>${esc(r.error)}</p></div>`; return; }
   E = r.entry; TODAY = r.today; P = r.period || P; SLOTS = r.slots; CONF = r.confirmed || 0; render();
   setInterval(async () => { if (E && (E.video === 'pending' || E.pay === 'pending')) { const n = await api('me'); if (n.ok && JSON.stringify(n.entry) !== JSON.stringify(E)) { E = n.entry; render(); } } }, 20000);
