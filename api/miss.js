@@ -88,6 +88,10 @@ module.exports = async (req, res) => {
   // o bot confere AGORA se a pessoa está no servidor (não confia só no login antigo)
   const live = await dc(`/guilds/${GUILD}/members/${me.id}`).catch(e => e.status === 404 ? null : 'erro');
   if (!live) return res.status(403).json({ ok: false, notMember: true, error: 'Você precisa estar no servidor da Órbita para se inscrever.' });
+  // e confere se a pessoa está usando a tag do servidor (ᎧᏒᏰᏖ) ao lado do nome
+  const prof = await dc(`/users/${me.id}`).catch(() => null);
+  const pg = prof && (prof.primary_guild || prof.clan);
+  if (prof && !(pg && pg.identity_guild_id === GUILD && pg.identity_enabled)) return res.status(403).json({ ok: false, noTag: true, error: 'Você precisa estar usando a tag ᎧᏒᏰᏖ do servidor no seu perfil do Discord.' });
   try {
     if (a === 'me') {
       const [r] = await sql('select * from miss where user_id = $1', [me.id]);
@@ -105,7 +109,7 @@ module.exports = async (req, res) => {
       const b = await readBody(req);
       const pr = period(); if (pr.state !== 'open') return res.status(400).json({ ok: false, error: pr.state === 'soon' ? 'As inscrições ainda não abriram.' : 'As inscrições estão encerradas.' });
       if (SLOTS) { const [{ n }] = await sql('select count(*)::int as n from miss where logged'); if (n >= SLOTS) return res.status(400).json({ ok: false, error: 'As vagas acabaram.' }); }
-      if (b.adult !== true || b.terms !== true || +b.all !== 7 || !['miss', 'mister'].includes(b.category)) return res.status(400).json({ ok: false, error: 'Aceite os termos e confirme que tem 18 anos ou mais.' });
+      if (b.adult !== true || b.terms !== true || +b.all !== 6 || !['miss', 'mister'].includes(b.category)) return res.status(400).json({ ok: false, error: 'Aceite os termos e confirme que tem 18 anos ou mais.' });
       const kw = WORDS[crypto.randomInt(WORDS.length)];
       await sql(`insert into miss (user_id, name, avatar, accepted_at, keyword, category, terms_version) values ($1, $2, $3, now(), $4, $5, $6)
         on conflict (user_id) do update set name = excluded.name, avatar = excluded.avatar, category = excluded.category, terms_version = excluded.terms_version, accepted_at = coalesce(miss.accepted_at, now())`, [me.id, me.name, me.avatar, kw, b.category, String(b.version || '1.0').slice(0, 10)]);
