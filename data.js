@@ -20,6 +20,9 @@ window.ORBITA = {
   // Título dos cargos só de ícone que não têm um cargo "par" com nome no Discord.
   iconTitles: { "💻": "Desenvolvedor", "🌙": "Dama da Lua" },
   crewLeaders: { "Os Acafeinados": "elcafezin", "404 Galaxy": "fim de festa" },
+  // Miss Órbita: preencha UM dos dois para mostrar o pagamento da taxa (R$ 5) na página /miss.
+  // Use link do LivePix ou chave Pix ALEATÓRIA (não coloque telefone, CPF ou e-mail pessoal).
+  miss: { payUrl: "", pixKey: "" },
   crewCta: "💎 Quer criar a sua tripulação? Vire VIP e fale com a staff!",
   members: 1300,
 

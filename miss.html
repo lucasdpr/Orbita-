@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Miss Órbita | Inscrição</title>
+<meta name="description" content="Inscrição do concurso Miss Órbita.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0a0614">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500&family=Orbitron:wght@500;700;800&family=Chakra+Petch:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script>document.documentElement.classList.add('entered')</script>
+<link rel="icon" href="/assets/icon-32.png?v=3" type="image/png" sizes="32x32">
+<link rel="icon" href="/assets/icon-192.png?v=3" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="/assets/icon-180.png?v=3">
+<link rel="manifest" href="/manifest.webmanifest?v=3">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Órbita">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+<script>if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
+</head>
+<body class="page app app2 app3 miss-page">
+<header class="nav app-nav" id="nav">
+  <a href="/membro" class="brand">Órbita</a>
+  <nav id="menu"><a href="/">Site</a><a href="/membro">Área do Membro</a><a href="/bingo">Bingo</a></nav>
+</header>
+<main class="page-main">
+  <section class="sec">
+    <div class="sec-head"><span class="eyebrow">Concurso</span><h2 class="app-h">👑 Miss Órbita</h2></div>
+    <p class="sub">Inscrição em 3 passos. Só para maiores de 18 anos.</p>
+    <ol class="m-steps" id="mSteps"><li data-s="1">Termos</li><li data-s="2">Verificação</li><li data-s="3">Inscrição</li></ol>
+    <div id="miss" class="m-box"><div class="card"><p>Carregando…</p></div></div>
+  </section>
+</main>
+<script src="data.js"></script>
+<script src="login-code.js" defer></script>
+<script type="module" src="miss.js"></script>
+</body>
+</html>

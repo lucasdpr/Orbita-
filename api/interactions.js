@@ -97,6 +97,16 @@ module.exports = async (req, res) => {
       return reply(res, done.length ? '✅ Pronto! Pode voltar para o app da Órbita: você já está entrando. 🚀' : '❌ Código inválido ou vencido. Gere um novo no app (vale 10 minutos).');
     }
 
+    // ---- Miss Órbita: staff aprova/recusa vídeo ou comprovante (botões no canal 🔒│miss-inscricoes)
+    if (it.type === 3 && String(name).startsWith('miss:')) {
+      const [, act, kind, uid] = String(name).split(':');
+      const roles = await dc(`/guilds/${it.guild_id}/roles`);
+      if (!(it.member.roles || []).some(id => require('./_staff').strongRoles(roles).has(id))) return reply(res, '🔒 Só a staff pode decidir isso.');
+      const u = it.member.user || {};
+      const txt = await require('./miss').decide({ kind, ok: act === 'ok', uid, staffName: it.member.nick || u.global_name || u.username, messageId: it.message.id, channelId: it.channel_id });
+      return reply(res, txt);
+    }
+
     // ---- painéis de cargos: a pessoa escolhe no menu e o bot ajusta os cargos dela (uma chamada só)
     if (it.type === 3 && String(name).startsWith('roles:')) {
       const [, catId] = String(name).split(':');
