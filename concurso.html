@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Miss &amp; Mister Universo | Concurso</title>
+<meta name="description" content="Ranking e semanas do concurso Miss &amp; Mister Universo 2026.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0a0614">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500&family=Orbitron:wght@500;700;800&family=Chakra+Petch:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script>document.documentElement.classList.add('entered')</script>
+<link rel="icon" href="/assets/icon-32.png?v=3" type="image/png" sizes="32x32">
+<link rel="icon" href="/assets/icon-192.png?v=3" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="/assets/icon-180.png?v=3">
+<link rel="manifest" href="/manifest.webmanifest?v=3">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Órbita">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+<script>if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
+</head>
+<body class="page app app2 app3 miss-page">
+<header class="nav app-nav" id="nav">
+  <a href="/membro" class="brand">Órbita</a>
+  <nav id="menu"><a href="/">Site</a><a href="/membro">Área do Membro</a><a href="/miss">Inscrição</a></nav>
+</header>
+<main class="page-main">
+  <section class="sec">
+    <div class="sec-head"><span class="eyebrow">Concurso</span><h2 class="app-h">👑 Miss &amp; Mister Universo 2026</h2><span class="m-tag m-tag-lg">ᎧᏒᏰᏖ</span></div>
+    <p class="sub">Segunda: briefing · até sexta 23:59: postagem · sábado: júri vota · domingo: resultado aqui. Nota da semana = média dos jurados; nota final = média das semanas.</p>
+    <div id="cMine"></div>
+    <div id="cJury"></div>
+    <div id="cWeeks" class="c-weeks"></div>
+    <h3 class="app-h" style="margin-top:24px">🏆 Ranking</h3>
+    <ol id="cRank" class="c-rank"><li>Carregando…</li></ol>
+  </section>
+</main>
+<script src="login-code.js" defer></script>
+<script type="module" src="concurso.js"></script>
+</body>
+</html>

@@ -80,9 +80,14 @@ module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   const a = (req.query || {}).a, me = S.getSession(req);
   // aviso de "upload concluído" vem dos servidores do Blob (sem login): só confirma e sai
-  if (a === 'upload' && req.method === 'POST' && (await readBody(req)).type === 'blob.upload-completed') {
+  if ((a === 'upload' || a === 'cupload') && req.method === 'POST' && (await readBody(req)).type === 'blob.upload-completed') {
     try { const { handleUpload } = require('@vercel/blob/client'); return res.status(200).json(await handleUpload({ request: req, body: await readBody(req), onBeforeGenerateToken: async () => { throw new Error('x'); }, onUploadCompleted: async () => {} })); }
     catch (e) { return res.status(400).json({ ok: false }); }
+  }
+  // concurso semanal (ranking público, postagem, júri, staff) — em api/_concurso.js
+  if (/^c(board|upload|sent|jury|vote|staff|week|post|keep)$/.test(a || '')) {
+    try { return await require('./_concurso')(a, req, res, { me, dc, GUILD, readBody, ourBlob, delBlob }); }
+    catch (e) { return res.status(400).json({ ok: false, error: /^(Envie)/.test(e.message) ? e.message : 'Algo deu errado agora. Tente de novo.' }); }
   }
   if (!me) return res.status(401).json({ ok: false, login: true, error: 'Entre com sua conta do Discord.' });
   // o bot confere AGORA se a pessoa está no servidor (não confia só no login antigo)
@@ -109,7 +114,7 @@ module.exports = async (req, res) => {
       const b = await readBody(req);
       const pr = period(); if (pr.state !== 'open') return res.status(400).json({ ok: false, error: pr.state === 'soon' ? 'As inscrições ainda não abriram.' : 'As inscrições estão encerradas.' });
       if (SLOTS) { const [{ n }] = await sql('select count(*)::int as n from miss where logged'); if (n >= SLOTS) return res.status(400).json({ ok: false, error: 'As vagas acabaram.' }); }
-      if (b.adult !== true || b.terms !== true || +b.all !== 6 || !['miss', 'mister'].includes(b.category)) return res.status(400).json({ ok: false, error: 'Aceite os termos e confirme que tem 18 anos ou mais.' });
+      if (b.adult !== true || b.terms !== true || +b.all !== 6 || !['miss', 'mister', 'unica'].includes(b.category)) return res.status(400).json({ ok: false, error: 'Aceite os termos e confirme que tem 18 anos ou mais.' });
       const kw = WORDS[crypto.randomInt(WORDS.length)];
       await sql(`insert into miss (user_id, name, avatar, accepted_at, keyword, category, terms_version) values ($1, $2, $3, now(), $4, $5, $6)
         on conflict (user_id) do update set name = excluded.name, avatar = excluded.avatar, category = excluded.category, terms_version = excluded.terms_version, accepted_at = coalesce(miss.accepted_at, now())`, [me.id, me.name, me.avatar, kw, b.category, String(b.version || '1.0').slice(0, 10)]);

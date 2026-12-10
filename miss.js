@@ -9,14 +9,14 @@ let E = null, TODAY = '', P = { state: 'open' }, SLOTS = null, CONF = 0;
 const step = n => document.querySelectorAll('#mSteps li').forEach(li => { const s = +li.dataset.s; li.className = s < n ? 'done' : s === n ? 'on' : ''; });
 const STATUS = { pending: '⏳ Enviado: a staff vai conferir (normalmente em até 24h).', no: '❌ A staff recusou. Confira as instruções e envie de novo.', ok: '✅ Aprovado!' };
 
-// declarações do Termo de aceite (Seção 19 dos Termos de Uso e Participação, versão 1.1)
+// declarações do Termo de aceite (Seção 19 dos Termos de Uso e Participação, versão 1.2)
 const ACCEPT = [
   'Li e compreendi os <a href="/miss-termos" target="_blank">Termos de Uso e Participação</a>.',
   'Tenho <b>18 anos completos ou mais</b> e todas as informações que prestei são verdadeiras.',
   'Autorizo a gravação, o envio e a análise do vídeo da Verificação de Autenticidade, exclusivamente para comprovar que sou uma pessoa real e titular das imagens enviadas (Seções 7 e 14).',
-  'Autorizo o uso da minha imagem e do meu apelido nas postagens do Concurso no servidor da Órbita (Seção 12) e, se eu vencer, o registro da minha fotografia no Mural da Fama do site (Seção 13).',
+  'Autorizo o uso da minha imagem e do meu apelido nas postagens competitivas do Concurso no servidor da Órbita (Seção 12) e, se eu vencer, o registro <b>definitivo e irremovível</b> da minha fotografia no Mural da Fama do site após o encerramento (Seção 13).',
   'Os conteúdos que eu enviar são reais, de minha autoria ou por mim autorizados, não são gerados por inteligência artificial e respeitam as regras da Seção 8, inclusive a proibição de conteúdo NSFW.',
-  'Estou ciente da taxa de inscrição de R$ 5,00 e das hipóteses de reembolso (Seção 9).'
+  'Estou ciente da taxa de inscrição de R$ 5,00 paga via LivePix e de que <b>não há reembolso</b> após o pagamento, exceto se o Concurso for cancelado pela Organização (Seção 9).'
 ];
 
 function render() {
@@ -31,14 +31,13 @@ function render() {
     step(1);
     b.innerHTML = `<div class="card m-card"><h3>📜 Termos de Uso e Participação</h3>
       <p>Antes de continuar, leia os <a href="/miss-termos" target="_blank"><b>Termos completos</b></a> (prêmio de R$ 100, regras de conteúdo, reembolso e proteção de dados).</p>
-      <p><b>Categoria</b> (escolha livre, por autodeclaração):</p>
-      <div class="m-cat"><label><input type="radio" name="mCat" value="miss"><span>👑 Miss</span></label><label><input type="radio" name="mCat" value="mister"><span>🤴 Mister</span></label></div>
+      <p>Categoria <b>única e mista</b>: todo mundo concorre junto pelo mesmo título e prêmio.</p>
       <p><b>Ao aceitar, você concorda com:</b></p>
       ${ACCEPT.map((t, i) => `<label class="m-chk"><input type="checkbox" class="mAcc" data-i="${i}"> <span>${t}</span></label>`).join('')}
       <button class="btn" id="mAccept" disabled>Aceitar e continuar</button><small class="d-msg" id="mMsg"></small></div>`;
-    const sync = () => { $('#mAccept').disabled = !([...document.querySelectorAll('.mAcc')].every(c => c.checked) && document.querySelector('[name=mCat]:checked')); };
-    document.querySelectorAll('.mAcc,[name=mCat]').forEach(c => c.onchange = sync);
-    $('#mAccept').onclick = async () => { const r = await api('accept', { adult: true, terms: true, all: ACCEPT.length, category: document.querySelector('[name=mCat]:checked').value, version: '1.1' }); if (r.ok) { E = r.entry; render(); } else $('#mMsg').textContent = r.error; };
+    const sync = () => { $('#mAccept').disabled = !([...document.querySelectorAll('.mAcc')].every(c => c.checked))); };
+    document.querySelectorAll('.mAcc').forEach(c => c.onchange = sync);
+    $('#mAccept').onclick = async () => { const r = await api('accept', { adult: true, terms: true, all: ACCEPT.length, category: 'unica', version: '1.2' }); if (r.ok) { E = r.entry; render(); } else $('#mMsg').textContent = r.error; };
     return;
   }
   if (E.video !== 'ok') {

@@ -83,6 +83,12 @@
     <div class="card"><p id="msSum" class="sub">Carregando…</p><ul id="msList" class="d-list"></ul>
       <p class="d-sm">Aprovar e recusar é pelo canal 🔒│miss-inscricoes no Discord. Página: <a href="/miss">/miss</a></p></div>
   </section>
+  <section class="sec" id="concStaff">
+    <div class="sec-head"><span class="eyebrow">Concurso semanal</span><h2 class="app-h">⚖️ Semanas, fotos e júri</h2></div>
+    <div class="card"><form id="cwForm" class="col st-form"><select id="cwN"><option>1</option><option>2</option><option>3</option><option>4</option></select><input type="date" id="cwStart" required title="Segunda-feira de início"><textarea id="cwBrief" rows="3" placeholder="Briefing da semana (aparece na segunda)"></textarea><button class="btn">Salvar semana</button><small id="cwMsg"></small></form>
+      <p id="cSum" class="sub">Carregando…</p><ul id="cList" class="d-list"></ul>
+      <p class="d-sm">Júri = quem tem um cargo com "Jurado" no nome no Discord (participantes não podem julgar). Página pública: <a href="/concurso">/concurso</a></p></div>
+  </section>
   <section class="sec" id="xp">
     <div class="sec-head"><span class="eyebrow">Para dar XP</span><h2 class="app-h">🎯 Missão do dia</h2></div>
     <div class="card"><p id="xpMission" class="sub">Carregando…</p><input type="date" id="xpDay"><ul id="xpList" class="d-list"></ul></div>
@@ -110,6 +116,25 @@
     document.getElementById('msSum').innerHTML = `<b>${c(p => p.done)}</b> confirmadas${r.slots ? ' de ' + r.slots : ''} · ${c(p => p.video === 'pending')} vídeo(s) e ${c(p => p.pay === 'pending')} comprovante(s) esperando a staff · ${L.length} aceitaram os termos`;
     document.getElementById('msList').innerHTML = L.map(p => `<li>${p.done ? '👑 ' : ''}${esc(p.name)} <small>vídeo ${ic(p.video)} · taxa ${ic(p.pay)}</small></li>`).join('') || '<li>Ninguém se inscreveu ainda.</li>';
   }).catch(() => {});
+  // concurso semanal: semanas, fotos pendentes, desclassificação
+  const post = (a, b) => fetch('/api/miss?a=' + a, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b) }).then(r => r.json());
+  const cload = () => fetch('/api/miss?a=cstaff').then(r => r.json()).then(r => {
+    if (!r.ok) { document.getElementById('cSum').textContent = r.error || 'Sem acesso.'; return; }
+    const PH = { soon: 'em breve', post: 'postagem', vote: 'júri votando', result: 'resultado' };
+    document.getElementById('cSum').innerHTML = r.weeks.map(w => `Semana ${w.n}: ${esc(w.starts.split('-').reverse().join('/'))} (${PH[w.phase]})`).join(' · ') + (r.weeks.some(w => w.phase === 'vote') ? ` · <b>${r.jurorsVoting}</b> jurado(s) já votaram` : '') || 'Nenhuma semana criada.';
+    document.getElementById('cList').innerHTML = r.list.map(p => `<li class="${p.dq ? 'c-dq' : ''}"><b>${esc(p.name)}</b> <small>média ${p.total.toFixed(2)}${p.dq ? ' · desclassificado(a) (sem postagem na semana ' + p.missed.join(', ') + ')' : ''}${p.keep ? ' · mantido(a) pela staff' : ''}</small>
+      ${p.missed.length ? `<button class="btn small" data-keep="${p.id}" data-v="${p.keep ? '' : '1'}">${p.keep ? 'Desfazer' : 'Manter no concurso'}</button>` : ''}
+      ${p.posts.filter(q => q.status === 'pending').map(q => `<div>Semana ${q.week}: <a href="${esc(q.url)}" target="_blank">ver foto</a> <button class="btn small" data-ok="${p.id}" data-w="${q.week}">✅ Aprovar</button> <button class="btn small ghost-btn" data-no="${p.id}" data-w="${q.week}">❌ Recusar</button></div>`).join('')}</li>`).join('') || '<li>Ninguém confirmado ainda.</li>';
+  }).catch(() => {});
+  document.getElementById('cList').onclick = async e => {
+    const b = e.target.closest('button'); if (!b) return; b.disabled = true;
+    const r = b.dataset.keep ? await post('ckeep', { uid: b.dataset.keep, keep: !!b.dataset.v }) : await post('cpost', { uid: b.dataset.ok || b.dataset.no, week: +b.dataset.w, ok: !!b.dataset.ok });
+    if (!r.ok) alert(r.error); cload();
+  };
+  document.getElementById('cwForm').onsubmit = async e => { e.preventDefault();
+    const r = await post('cweek', { n: +cwN.value, starts: cwStart.value, briefing: cwBrief.value });
+    document.getElementById('cwMsg').textContent = r.ok ? 'Salvo!' : r.error; cload(); };
+  cload();
 })();
 </script>
 </body>
